@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { randomBytes } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ import { createArtifacts } from './support/artifacts.js';
 import { Cleanup, newFixtureSchema, fixtureIdentifier, fixtureMigration } from './support/lifecycle.js';
 import type { Role } from '@kanzus/shared';
 
-export async function createTestDatabase(hooks: { parentRunId?: string; afterMigration?: () => Promise<void>; duringSeed?: () => Promise<void> } = {}) {
+export async function createTestDatabase(hooks: { beforeMigration?: (file: string, client: PoolClient) => Promise<void>; parentRunId?: string; afterMigration?: () => Promise<void>; duringSeed?: () => Promise<void> } = {}) {
   const config = readTestConfig();
   const env = readEnvironment();
   const schema = newFixtureSchema();
@@ -34,6 +35,7 @@ export async function createTestDatabase(hooks: { parentRunId?: string; afterMig
     await client.query(`set local search_path to ${identifier}, pg_catalog`);
     const folder = fileURLToPath(new URL('../drizzle/', import.meta.url));
     for (const file of (await readdir(folder)).filter(f => /^\d+_.*\.sql$/.test(f)).sort()) {
+      await hooks.beforeMigration?.(file, client);
       // Recreate the exact reviewed migrations in a disposable schema, including FK targets and enum.
       const migration = fixtureMigration(await readFile(`${folder}/${file}`, 'utf8'), schema);
       for (const statement of migration.split('--> statement-breakpoint').filter(s => s.trim())) await client.query(statement);

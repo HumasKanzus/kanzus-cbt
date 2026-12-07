@@ -1,10 +1,10 @@
-# Software Requirements Specification — FASE 0 dan FASE 1
+# Software Requirements Specification — FASE 0, FASE 1 dan FASE 2
 
 ## Tujuan dan batas
 
 KANZUS CBT mendukung unit pendidikan Kanzus Sholawat melalui browser komputer, laptop, tablet, dan smartphone di LAN/Wi-Fi. Server target Windows, Core i9, RAM 16 GB, SSD 1 TB. GPU tidak dibutuhkan runtime aplikasi.
 
-Role: SUPER_ADMIN, ADMIN_UNIT, TEACHER, STUDENT. FASE 0 ditutup berdasarkan konfirmasi pengguna pada instruksi FASE 1. Implementasi authentication dan role management dijelaskan di AUTHENTICATION.md. Tidak ada fitur FASE 2.
+Role: SUPER_ADMIN, ADMIN_UNIT, TEACHER, STUDENT. FASE 0 ditutup berdasarkan konfirmasi pengguna pada instruksi FASE 1. Implementasi authentication dan role management dijelaskan di AUTHENTICATION.md. FASE 2 menambahkan Academic Master Data sesuai kebutuhan di bawah.
 
 ## Kebutuhan fase ini
 
@@ -43,3 +43,18 @@ Struktur, development web/API, koneksi PostgreSQL nyata, konfigurasi dan penerap
 Login/logout, hashing scrypt, session server PostgreSQL dengan cookie HttpOnly/SameSite dan Secure sesuai deployment, identitas aktif, backend guards, RBAC, keanggotaan multi-unit, NIS unik per unit, CRUD akun tanpa penghapusan akun, aktivasi/nonaktivasi, ganti/reset password, CSRF, limiter login, dan audit. Halaman login, pemilihan unit, dashboard empat role, profil, pengaturan, manajemen akun serta audit tersedia. Batas dan matriks kewenangan ada di AUTHENTICATION.md.
 
 Acceptance: login/logout dan rotasi/revokasi session, empat role, penolakan lintas unit, anti-escalation, reset/ganti password, audit, typecheck, test dan build harus terbukti. Pengujian memakai PostgreSQL nyata dalam schema fixture terisolasi. Tidak ada auto-account lemah di produksi. Status dan batas bukti ada di PHASE-1-STATUS.md.
+
+
+## Kebutuhan FASE 2 — Academic Master Data
+
+- Tahun ajaran dan semester per unit: tanggal tervalidasi, nama unik, satu tahun dan semester aktif; aktivasi mengganti konteks tanpa menghapus histori.
+- Kelas per unit/tahun dengan tingkat bebas, pencarian/filter/status, daftar siswa dan jumlah aktual; mata pelajaran berkode unik per unit.
+- Identitas siswa/guru tetap auth_users dan auth_memberships. Pembuatan, linking, edit, status dan reset password memakai kebijakan FASE 1, termasuk batas akun bersama lintas unit. Tidak ada duplikasi password/NIS.
+- Penempatan kelas mempertahankan histori; satu penempatan aktif per siswa/unit/tahun. Perpindahan membuat row baru dan menutup penempatan sebelumnya.
+- Penugasan guru eksplisit menghubungkan membership, unit, tahun, semester, kelas dan mapel. FK gabungan mencegah relasi lintas unit/tahun. Label bebas FASE 1 tetap kompatibel tetapi tidak memberi akses akademik.
+- SUPER_ADMIN mengelola seluruh unit; ADMIN_UNIT hanya scope sendiri; guru membaca kelas/siswa dari penugasan eksplisit aktif dalam konteks aktif; siswa hanya identitas/penempatan sendiri. Backend menegakkan seluruh izin.
+- Import siswa/guru .xlsx: template, unit/tahun pilihan, preview bernomor baris, validasi ulang backend, transaksi atomik, tanpa overwrite existing. Maksimum 250 baris dan 512 KiB, satu sheet, sel teks; formula/identifier numerik ditolak agar nol awal tidak hilang.
+- Password import acak unik per akun, hashing sebelum transaksi, wajib ganti saat login; operator mengunduh kredensial sekali melalui halaman berwenang. Tidak ada plaintext password pada DB/log/repository.
+- Menu admin: tahun, semester, kelas, siswa/penempatan, guru, mapel, penugasan, import; dashboard memakai jumlah PostgreSQL nyata. Tampilan responsif dengan state loading/empty/error dan konfirmasi perubahan status/import.
+- Acceptance: CRUD, role/unit isolation, histori, duplicate rejection, import valid/invalid/atomic, dashboard/roster nyata, browser flows, upgrade non-destruktif, regresi auth/safety, typecheck/build.
+- FASE 2 tidak mengimplementasikan bank soal, ujian atau penilaian. Pengujian Cloud Linux/Chromium dan database disposable tidak menggantikan verifikasi Windows/Edge/LAN setelah integrasi.

@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, uuid, varchar, timestamp, boolean, text, integer, jsonb, primaryKey, uniqueIndex, index, check } from 'drizzle-orm/pg-core';
+import { pgTable, pgEnum, uuid, varchar, timestamp, boolean, text, integer, jsonb, primaryKey, unique, foreignKey, date, uniqueIndex, index, check } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const educationUnits = pgTable('education_units', {
@@ -54,3 +54,23 @@ export const auditLogs = pgTable('auth_audit_logs', {
   requestId: varchar('request_id', { length: 128 }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, table => [index('auth_audit_unit_time_idx').on(table.unitId, table.createdAt)]);
+
+export const academicYears = pgTable('academic_years', {
+  id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull().references(()=>educationUnits.id),
+  name:varchar('name',{length:160}).notNull(),startDate:date('start_date').notNull(),endDate:date('end_date').notNull(),active:boolean('active').notNull().default(false),
+},t=>[unique('academic_year_scope').on(t.id,t.unitId),unique('academic_year_name').on(t.unitId,t.name),uniqueIndex('academic_year_active').on(t.unitId).where(sql`${t.active}`),check('academic_year_dates',sql`${t.startDate} <= ${t.endDate}`)]);
+export const semesters = pgTable('academic_semesters', {
+  id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),name:varchar('name',{length:6}).notNull(),startDate:date('start_date').notNull(),endDate:date('end_date').notNull(),active:boolean('active').notNull().default(false),
+},t=>[unique('semester_scope').on(t.id,t.yearId,t.unitId),foreignKey({columns:[t.yearId,t.unitId],foreignColumns:[academicYears.id,academicYears.unitId]}),unique('semester_name').on(t.yearId,t.name),uniqueIndex('semester_active').on(t.unitId).where(sql`${t.active}`),check('semester_dates',sql`${t.startDate} <= ${t.endDate}`),check('semester_kind',sql`${t.name} in ('GANJIL','GENAP')`)]);
+export const academicClasses = pgTable('academic_classes', {
+  id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),grade:varchar('grade',{length:32}).notNull(),name:varchar('name',{length:64}).notNull(),active:boolean('active').notNull().default(true),
+},t=>[unique('class_scope').on(t.id,t.yearId,t.unitId),foreignKey({columns:[t.yearId,t.unitId],foreignColumns:[academicYears.id,academicYears.unitId]}),unique('class_name').on(t.unitId,t.yearId,t.name)]);
+export const subjects = pgTable('academic_subjects', {
+  id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull().references(()=>educationUnits.id),code:varchar('code',{length:32}).notNull(),name:varchar('name',{length:160}).notNull(),active:boolean('active').notNull().default(true),
+},t=>[unique('subject_scope').on(t.id,t.unitId),unique('subject_code').on(t.unitId,t.code)]);
+export const placements = pgTable('academic_placements', {
+  id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),userId:uuid('user_id').notNull(),classId:uuid('class_id').notNull(),active:boolean('active').notNull().default(true),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),endedAt:timestamp('ended_at',{withTimezone:true}),
+},t=>[foreignKey({columns:[t.userId,t.unitId],foreignColumns:[memberships.userId,memberships.unitId]}),foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]}),uniqueIndex('placement_current').on(t.userId,t.unitId,t.yearId).where(sql`${t.active}`),index('placement_class').on(t.classId)]);
+export const teachingAssignments = pgTable('academic_assignments', {
+  id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),semesterId:uuid('semester_id').notNull(),classId:uuid('class_id').notNull(),subjectId:uuid('subject_id').notNull(),teacherId:uuid('teacher_id').notNull(),active:boolean('active').notNull().default(true),
+},t=>[foreignKey({columns:[t.teacherId,t.unitId],foreignColumns:[memberships.userId,memberships.unitId]}),foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]}),foreignKey({columns:[t.semesterId,t.yearId,t.unitId],foreignColumns:[semesters.id,semesters.yearId,semesters.unitId]}),foreignKey({columns:[t.subjectId,t.unitId],foreignColumns:[subjects.id,subjects.unitId]}),unique('assignment_unique').on(t.teacherId,t.semesterId,t.classId,t.subjectId),index('assignment_teacher').on(t.teacherId,t.unitId)]);

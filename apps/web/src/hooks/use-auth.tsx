@@ -4,7 +4,7 @@ import { sessionSchema, type SessionState } from '@kanzus/shared';
 type Auth = {
   state: SessionState | null; loading: boolean; error: string;
   refresh: () => Promise<void>;
-  request: <T>(path: string, method?: string, body?: unknown) => Promise<T>;
+  request: <T>(path: string, method?: string, body?: unknown, timeoutMs?: number) => Promise<T>;
   accept: (value: unknown) => void;
 };
 const AuthContext = createContext<Auth | null>(null);
@@ -30,9 +30,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return pending;
   }, [accept]);
   useEffect(() => { void refresh(); }, [refresh]);
-  const request = useCallback(async <T,>(path: string, method = 'GET', body?: unknown): Promise<T> => {
+  const request = useCallback(async <T,>(path: string, method = 'GET', body?: unknown, timeoutMs = 20000): Promise<T> => {
     const response = await fetch(path, {
-      method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(20000),
+      method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(timeoutMs),
       headers: { 'Content-Type': 'application/json', ...(state ? { 'X-CSRF-Token': state.csrfToken } : {}) },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });

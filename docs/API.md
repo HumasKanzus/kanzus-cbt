@@ -70,3 +70,11 @@ Body create akun: username, displayName, role, active, memberships [{unitId, nis
 Kode auth: UNAUTHENTICATED 401, INVALID_CREDENTIALS 401 (pesan sama untuk akun tak dikenal/password salah/nonaktif), FORBIDDEN 403, PASSWORD_CHANGE_REQUIRED 403, CSRF_INVALID 403, ORIGIN_INVALID 403, RATE_LIMITED 429, CONFLICT 409, AUTH_BUSY 503. Query/body/password/hash/cookie tidak masuk log. Cookie Secure mengikuti konfigurasi eksplisit deployment; lihat AUTHENTICATION.md.
 
 Dashboard belum mempunyai endpoint ujian, daftar nilai atau CRUD kelas. /units/:unitId/me tidak menerima userId target dan selalu membaca identitas pemohon sendiri.
+
+## FASE 2 — Akademik
+
+Seluruh resource berada di `/api/academic/:unitId`. Session/Origin/CSRF dan pembatasan unit berlaku seperti FASE 1. `years`, `semesters`, `classes`, `subjects`, `placements`, `assignments`: GET list, POST create/transfer, PUT `/:id` edit/status. Penempatan yang pindah kelas menghasilkan histori baru; tidak ada DELETE.
+
+`students` dan `teachers`: GET list; POST mode `create` dengan password awal atau `link` username existing; PUT `/:id` mode `edit`. Reset memakai `/api/accounts/:id/reset-password` existing. GET `summary` khusus pengelola; GET `me` identitas akademik sendiri. Guru hanya dapat membaca data yang ditugaskan, siswa hanya penempatan sendiri.
+
+GET `import/template/students|teachers` mengunduh .xlsx. POST `import/preview` dan `import/confirm` menerima JSON `{kind,year_id,file}` (file base64 .xlsx, maksimum 512 KiB/250 baris). Konfirmasi memvalidasi ulang dan menghasilkan `{count,credentials,message}` sekali untuk pengelola. Response no-store; jangan mencatat credentials. Preview mengembalikan rows/errors bernomor baris. Tidak ada overwrite akun existing.

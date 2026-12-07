@@ -18,3 +18,5 @@ export const apiErrorSchema = z.object({
 export type HealthResponse = z.infer<typeof healthSchema>;
 export type ReadinessResponse = z.infer<typeof readinessSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;
+
+export * from "./academic.js";

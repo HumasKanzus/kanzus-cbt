@@ -73,3 +73,9 @@ Dokumentasi: [SRS](docs/SRS.md), [arsitektur](docs/ARCHITECTURE.md), [database](
 ## Testing terisolasi (FASE 1.7)
 
 Pengujian database/browser wajib menggunakan `TEST_DATABASE_URL` dan allowlist identitas/privilege terverifikasi, tanpa fallback ke database aplikasi. Hasil baru berada di `.cache/verification/<run-id>/`; bukti historis tidak ditimpa. Baca [panduan testing](docs/TESTING.md) sebelum menjalankan perintah pengujian lama. [Provisioning database testing Windows](docs/WINDOWS-TEST-DATABASE.md) disediakan untuk review operator, bukan dijalankan otomatis.
+
+## FASE 2 — Academic Master Data
+
+Menu akademik menyediakan tahun ajaran/semester, kelas, siswa dan histori penempatan, guru, mata pelajaran, penugasan eksplisit, serta import .xlsx dengan preview dan password awal unik. Gunakan unit aktif dari sidebar. [Panduan praktis dan batas](docs/PHASE-2-STATUS.md).
+
+Tes tambahan: `npm run test:academic` dan `npm run test:academic-browser`, menggunakan database testing terpisah/safety guard existing. Migration 0002 hanya diterapkan ke operasional setelah review dan backup; tidak dijalankan otomatis saat startup.
