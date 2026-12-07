@@ -23,7 +23,7 @@ export function fixtureMigration(sql: string, schema: string) {
   // schema and the two table-qualified column expressions are permitted.
   const identifiers = sql.replace(/'([^']|'')*'/g, "''").replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const match of identifiers.matchAll(/("[A-Za-z_][A-Za-z0-9_]*"|\b[A-Za-z_][A-Za-z0-9_]*)\s*\./g)) {
-    if (!['"public"', '"auth_users"', '"auth_memberships"'].includes(match[1]!)) throw new Error('Unreviewed migration qualification');
+    if (!['"public"', '"auth_users"', '"auth_memberships"', '"academic_years"', '"academic_semesters"', '"academic_placements"'].includes(match[1]!)) throw new Error('Unreviewed migration qualification');
   }
   const result = sql.replaceAll('"public".', `${id}.`);
   if (/\bpublic\s*\./i.test(result)) throw new Error('Unsafe migration qualification');

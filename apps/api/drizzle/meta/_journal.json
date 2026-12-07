@@ -15,6 +15,13 @@
       "when": 1796629506515,
       "tag": "0001_mysterious_liz_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796682429648,
+      "tag": "0002_clammy_kid_colt",
+      "breakpoints": true
     }
   ]
 }

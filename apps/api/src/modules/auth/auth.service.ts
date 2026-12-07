@@ -118,15 +118,16 @@ export class AuthService {
   }
   async createAccount(actor: UserRow, input: AccountInput & { temporaryPassword: string }, meta: RequestMeta) {
     const passwordHash = await hashPassword(input.temporaryPassword);
-    return this.repo.transaction(async repo => {
-      const fresh = (await repo.userById(actor.id))!;
-      if (!fresh.active || fresh.mustChangePassword) throw forbidden();
-      await this.validateMemberships(repo, fresh, input);
-      const target = await repo.insertUser({ username: input.username, displayName: input.displayName, role: input.role, active: input.active, passwordHash, mustChangePassword: true });
-      await repo.replaceMemberships(target.id, input.memberships);
-      await this.auditAccount(repo, fresh.id, target.id, input.memberships.map(m => m.unitId), 'ACCOUNT_CREATED', meta);
-      return target.id;
-    });
+    return this.repo.transaction(repo => this.createAccountIn(repo, actor, input, passwordHash, meta));
+  }
+  async createAccountIn(repo: AuthRepository, actor: UserRow, input: AccountInput, passwordHash: string, meta: RequestMeta) {
+    const fresh = await repo.userById(actor.id);
+    if (!fresh?.active || fresh.mustChangePassword) throw forbidden();
+    await this.validateMemberships(repo, fresh, input);
+    const target = await repo.insertUser({ username: input.username, displayName: input.displayName, role: input.role, active: input.active, passwordHash, mustChangePassword: true });
+    await repo.replaceMemberships(target.id, input.memberships);
+    await this.auditAccount(repo, fresh.id, target.id, input.memberships.map(m => m.unitId), 'ACCOUNT_CREATED', meta);
+    return target.id;
   }
   async updateAccount(actor: UserRow, targetId: string, input: AccountInput, meta: RequestMeta) {
     return this.repo.transaction(async repo => {

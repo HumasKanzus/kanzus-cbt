@@ -1,3 +1,4 @@
+import { academicRoutes } from '../academic/academic.routes.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { accountFieldsSchema, changePasswordSchema, createAccountSchema, loginSchema, profileSchema, resetPasswordSchema, selectUnitSchema, unitInputSchema, usernameSchema } from '@kanzus/shared';
@@ -149,4 +150,5 @@ export async function authRoutes(app: FastifyInstance, service: AuthService) {
     if (ids?.length === 0) return { entries: [] };
     return { entries: await service.repo.logs(ids, query.before ? new Date(query.before) : undefined) };
   });
+  await academicRoutes(app, service);
 }
