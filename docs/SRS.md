@@ -19,6 +19,14 @@ Role: SUPER_ADMIN, ADMIN_UNIT, TEACHER, STUDENT. FASE 0 ditutup berdasarkan konf
 
 ## Kebutuhan nonfungsional
 
+### Kebijakan pengembangan MVP
+
+KANZUS CBT ditargetkan untuk ujian semester lembaga kecil dengan sekitar 180 siswa melalui LAN, memakai smartphone, Chromebook, dan komputer. Pertahankan arsitektur dan keamanan yang sudah berjalan: hashing, session, authentication/authorization, RBAC, isolasi unit, CSRF, login limiter, database testing isolation, serta perlindungan kredensial dan data. Jangan melakukan rewrite atau menghapus guard.
+
+Setiap fase cukup mengimplementasikan requirement, memperbaiki bug dalam scope, menguji fungsi utama dan skenario kritis, menjalankan typecheck/build, lalu melaporkan hasil singkat. Hentikan untuk review sebelum integrasi Git atau fase berikutnya. ZIP evidence, fingerprint lintas OS, dan audit berulang tidak diwajibkan. Masalah kehilangan data, kebocoran jawaban, akses tanpa izin atau kegagalan ujian tetap wajib diselesaikan; hardening lanjutan dapat ditunda bila bukan blocker LAN MVP. Aplikasi tidak boleh diekspos ke internet tanpa pengamanan deployment yang memadai.
+
+Prioritas fase ujian: sekitar 180 akses serentak, autosave jawaban, recovery refresh/koneksi terputus, timer server, pencegahan duplicate submission, grading benar, recovery sesi, kompatibilitas smartphone, backup database dan simulasi ujian sebelum rilis operasional. Ini target pengembangan, bukan klaim fitur atau kapasitas yang sudah diuji.
+
 - TypeScript strict, kontrak bersama tervalidasi pada konsumen web.
 - Tidak mengirim secret atau error driver ke browser. Tidak menyimpan password pengguna.
 - Runtime tidak memerlukan internet, font eksternal, Redis, microservices, atau cloud.
