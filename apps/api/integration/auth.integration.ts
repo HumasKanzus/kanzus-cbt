@@ -1,9 +1,10 @@
+import { Cleanup } from './support/lifecycle.js';
+import { createArtifacts } from './support/artifacts.js';
+import { TestBlocked } from './support/database-safety.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import type { FastifyInstance, HTTPMethods } from 'fastify';
 import { sessionSchema, type SessionState } from '@kanzus/shared';
 import { buildApp } from '../src/app.js';
@@ -29,17 +30,22 @@ class BrowserClient {
     return response;
   }
   async init() { const res = await this.call('GET', '/api/auth/session'); assert.equal(res.statusCode, 200); return res; }
-  async login(username: string, password: string): Promise<SessionState> { await this.init(); const res = await this.call('POST', '/api/auth/login', { username, password }); assert.equal(res.statusCode, 200, res.body); return sessionSchema.parse(res.json()); }
+  async login(username: string, password: string): Promise<SessionState> { await this.init(); const res = await this.call('POST', '/api/auth/login', { username, password }); assert.equal(res.statusCode, 200); return sessionSchema.parse(res.json()); }
 }
 test('FASE 1 integration — real PostgreSQL, isolated schema', async t => {
-  const fixture = await createTestDatabase();
-  const app = await buildApp(fixture.env, fixture.database.check, fixture.database.db);
+  const artifacts = await createArtifacts('integration');
+  const cleanup = new Cleanup();
   const checks: string[] = [];
-  const run = async (name: string, body: () => Promise<void>) => { let passed = false; await t.test(name, async () => { await body(); passed = true; }); if (!passed) throw new Error(`Integration scenario failed: ${name}`); checks.push(name); };
+  let status: 'PASS' | 'FAIL' | 'BLOCKED' = 'FAIL';
+  try {
+  const fixture = await createTestDatabase({ parentRunId: artifacts.runId });
+  cleanup.add(() => fixture.close());
+  const app = await buildApp(fixture.env, fixture.database.check, fixture.database.db);
+  cleanup.add(() => app.close());
+  const run = async (name: string, body: () => Promise<void>) => { let passed = false; await t.test(name, async () => { try { await body(); passed = true; } catch { throw new Error('FAIL: skenario integration gagal; detail sensitif disembunyikan.'); } }); if (!passed) throw new Error(`Integration scenario failed: ${name}`); checks.push(name); };
   const client = () => new BrowserClient(app);
   const { unitA, unitB, accounts, password, repo } = fixture;
   const sa = client(); const admin = client(); const teacher = client(); const student = client(); const otherStudent = client();
-  try {
     await run('anonymous session is HttpOnly/Lax; opaque token stored only as a hash', async () => {
       const visitor = client(); const res = await visitor.init();
       const header = String(res.headers['set-cookie']);
@@ -176,7 +182,7 @@ test('FASE 1 integration — real PostgreSQL, isolated schema', async t => {
       assert.equal((await resetClient.call('POST', '/api/auth/change-password', { currentPassword: password, newPassword: changedPassword })).statusCode, 400);
       const previous = resetClient.cookie;
       const res = await resetClient.call('POST', '/api/auth/change-password', { currentPassword: resetPassword, newPassword: changedPassword });
-      assert.equal(res.statusCode, 200, res.body); assert.equal(sessionSchema.parse(res.json()).user!.mustChangePassword, false); assert.notEqual(resetClient.cookie, previous);
+      assert.equal(res.statusCode, 200); assert.equal(sessionSchema.parse(res.json()).user!.mustChangePassword, false); assert.notEqual(resetClient.cookie, previous);
       assert.equal((await resetClient.call('GET', `/api/units/${unitA.id}/me`)).statusCode, 200);
       const stale = client(); stale.cookie = previous; assert.equal((await stale.call('GET', '/api/auth/me')).statusCode, 401);
     });
@@ -229,7 +235,12 @@ test('FASE 1 integration — real PostgreSQL, isolated schema', async t => {
       assert.equal((await repo.activeSuperAdmins()).length, 1);
       assert.ok((await repo.logs(null)).some(entry => entry.event === 'BOOTSTRAP_ADMIN' && entry.actorId === id));
     });
-    await mkdir(fileURLToPath(new URL('../../../docs/verification/', import.meta.url)), { recursive: true });
-    await writeFile(fileURLToPath(new URL('../../../docs/verification/phase1-integration.json', import.meta.url)), JSON.stringify({ timestamp: new Date().toISOString(), database: 'real PostgreSQL, disposable isolated schema', checks, count: checks.length, credentialsRecorded: false }, null, 2));
-  } finally { await app.close(); await fixture.close(); }
+    status = 'PASS';
+  } catch (error) {
+    status = error instanceof TestBlocked ? 'BLOCKED' : 'FAIL';
+    throw new Error(`${status}: integration tidak selesai; detail sensitif disembunyikan.`);
+  } finally {
+    try { await cleanup.close(); } catch { status = 'FAIL'; throw new Error('FAIL: cleanup integration gagal.'); }
+    finally { await artifacts.finish(status, checks, 32); }
+  }
 });

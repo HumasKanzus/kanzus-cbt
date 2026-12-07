@@ -1,29 +1,23 @@
-import { chromium, type Browser, type Page } from 'playwright';
-import { spawn } from 'node:child_process';
+import { type Browser, type Page } from 'playwright';
 import { setTimeout as delay } from 'node:timers/promises';
 import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import { createTestDatabase } from './test-database.js';
 
-const fixture = await createTestDatabase();
-const development = process.env.PHASE1_BROWSER_MODE === 'development';
-const port = process.env.PHASE1_BROWSER_PORT || '3201';
-const apiPort = development ? '3202' : port;
-const host = process.env.PHASE1_BROWSER_HOST || '127.0.0.1';
-const origin = process.env.PHASE1_BROWSER_ORIGIN || `http://127.0.0.1:${port}`;
-const root = fileURLToPath(new URL('../../../', import.meta.url));
-const server = spawn(process.execPath, [fileURLToPath(new URL('../dist/server.js', import.meta.url))], {
-  cwd: root, windowsHide: true, stdio: 'ignore',
-  env: { ...process.env, DATABASE_URL: fixture.connectionString, NODE_ENV: development ? 'development' : 'production', HOST: host, PORT: apiPort, LOG_LEVEL: 'silent', HTTP_LAN_MODE: 'true', SESSION_COOKIE_SECURE: 'false' },
-});
-const vite = development ? spawn(process.execPath, [fileURLToPath(new URL('../../../node_modules/vite/bin/vite.js', import.meta.url)), '--host', host, '--port', port], {
-  cwd: fileURLToPath(new URL('../../web/', import.meta.url)), windowsHide: true, stdio: 'ignore',
-  env: { ...process.env, API_PROXY_TARGET: `http://127.0.0.1:${apiPort}` },
-}) : null;
-let browser: Browser | undefined;
+import { Cleanup } from './support/lifecycle.js';
+import { createArtifacts } from './support/artifacts.js';
+import { TestBlocked } from './support/database-safety.js';
+import { launchTestBrowser } from './support/browser.js';
+import { startTestServers } from './support/server.js';
+
+const artifacts = await createArtifacts(process.env.PHASE1_BROWSER_MODE === 'development' ? 'auth-development' : 'auth-production');
+const cleanup = new Cleanup();
 const checks: string[] = []; const errors: string[] = [];
+let status: 'PASS' | 'FAIL' | 'BLOCKED' = 'FAIL';
+let browserVersion: string | null = null;
+let origin: string;
+let fixture: Awaited<ReturnType<typeof createTestDatabase>>;
+let browser: Browser;
 const check = (name: string) => { checks.push(name); console.log(`PASS ${name}`); };
 async function login(page: Page, username: string, password = fixture.password) {
   await page.goto(`${origin}/login`);
@@ -35,18 +29,22 @@ async function login(page: Page, username: string, password = fixture.password) 
   await page.getByRole('button', { name: 'Masuk', exact: true }).click();
   const response = await responsePromise;
   if (response.status() !== 200) {
-    const body = await response.json() as { error?: { code?: string; message?: string } };
-    throw new Error(`Browser login failed: HTTP ${response.status()}, ${body.error?.code ?? 'unknown'}, ${body.error?.message ?? 'no message'}`);
+    throw new Error(`Browser login failed: HTTP ${response.status()}`);
   }
   await page.waitForURL(url => url.pathname !== '/login');
 }
 try {
-  browser = await chromium.launch({ channel: 'msedge', headless: true });
+  browser = await launchTestBrowser();
+  browserVersion = browser.version();
+  cleanup.add(() => browser.close());
+  fixture = await createTestDatabase({ parentRunId: artifacts.runId });
+  cleanup.add(() => fixture.close());
+  origin = await startTestServers(cleanup, fixture.connectionString, process.env.PHASE1_BROWSER_MODE === 'development');
   let ready = false;
   for (let i = 0; i < 100; i++) { try { if ((await fetch(`${origin}/api/ready`)).ok) { ready = true; break; } } catch { /* startup */ } await delay(100); }
   assert.ok(ready, 'Isolated production server must start');
   const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
-  const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
+  const page = await context.newPage(); page.on('pageerror', e => errors.push('pageerror'));
   await page.goto(`${origin}/accounts`); await page.waitForURL('**/login'); check('Anonymous frontend protected route redirects to login');
   await login(page, 'super'); await page.waitForURL('**/units');
   await page.getByRole('button', { name: 'Pilih unit', exact: true }).first().click(); await page.waitForURL('**/dashboard');
@@ -99,19 +97,26 @@ try {
   await page.goto(`${origin}/dashboard`); await page.getByRole('button', { name: 'Keluar', exact: true }).click(); await page.waitForURL('**/login');
   check('Logout clears the authenticated browser state');
   for (const [username, role] of [['admina', 'ADMIN_UNIT'], ['teachera', 'TEACHER'], ['studenta', 'STUDENT']] as const) {
-    const scoped = await browser.newContext(); const p = await scoped.newPage(); p.on('pageerror', e => errors.push(e.message));
+    const scoped = await browser.newContext(); const p = await scoped.newPage(); p.on('pageerror', e => errors.push('pageerror'));
     await login(p, username); await p.waitForURL('**/dashboard');
     if (role === 'TEACHER') await p.getByText('Kelas VII, Matematika', { exact: true }).waitFor();
     if (role === 'STUDENT') await p.getByText('NIS-001', { exact: true }).waitFor();
     if (role === 'ADMIN_UNIT') { await p.getByRole('link', { name: 'Manajemen akun', exact: true }).click(); await p.getByRole('heading', { name: 'Manajemen akun', exact: true }).waitFor(); }
     check(`${role} dashboard displays server-scoped identity and actions`); await scoped.close();
   }
-  const screenshots = fileURLToPath(new URL('../../../.cache/phase1-browser/', import.meta.url)); await mkdir(screenshots, { recursive: true });
+  const screenshots = artifacts.directory;
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 950 }); await page.goto(`${origin}/login`); await page.getByRole('heading', { name: 'Masuk ke KANZUS CBT' }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.screenshot({ path: `${screenshots}/login-${width}.png`, fullPage: true });
   }
   check('Login renders without horizontal overflow at mobile/tablet/desktop sizes');
   assert.deepEqual(errors, []); check('No uncaught JavaScript errors in authentication flows');
-  await writeFile(fileURLToPath(new URL(`../../../docs/verification/phase1-browser${development ? '-development' : ''}.json`, import.meta.url)), JSON.stringify({ timestamp: new Date().toISOString(), database: 'real PostgreSQL, isolated schema', mode: development ? 'Vite proxy + development API' : 'production static + API', origin, executedOn: 'server browser automation, not a second physical device', checks, count: checks.length }, null, 2));
-} finally { await browser?.close(); vite?.kill('SIGTERM'); server.kill('SIGTERM'); await delay(500); await fixture.close(); }
+  status = 'PASS';
+} catch (error) {
+  status = error instanceof TestBlocked ? 'BLOCKED' : 'FAIL';
+  console.error(`${status}: auth browser tidak selesai; detail sensitif disembunyikan.`);
+  process.exitCode = 1;
+} finally {
+  try { await cleanup.close(); } catch { status = 'FAIL'; process.exitCode = 1; console.error('FAIL: cleanup browser gagal.'); }
+  await artifacts.finish(status, checks, 16, browserVersion);
+}
