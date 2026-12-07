@@ -14,16 +14,18 @@
   "scripts": {
     "dev": "npm run build -w @kanzus/shared && concurrently -k -n shared,api,web \"npm run build -w @kanzus/shared -- --watch\" \"npm run dev -w @kanzus/api\" \"npm run dev -w @kanzus/web\"",
     "build": "npm run build -w @kanzus/shared && npm run build -w @kanzus/api && npm run build -w @kanzus/web",
-    "typecheck": "npm run build -w @kanzus/shared && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build -w @kanzus/shared && npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json",
     "test": "npm run build -w @kanzus/shared && npm run test -w @kanzus/api",
     "start": "npm run start -w @kanzus/api",
     "db:generate": "npm run db:generate -w @kanzus/api",
     "db:migrate": "npm run db:migrate -w @kanzus/api",
     "db:check": "npm run db:check -w @kanzus/api",
-    "test:browser": "node scripts/browser-smoke.mjs",
+    "test:browser": "tsx scripts/browser-smoke.mjs",
     "admin:bootstrap": "npm run admin:bootstrap -w @kanzus/api",
     "test:integration": "npm run build -w @kanzus/shared && npm run test:integration -w @kanzus/api",
-    "test:auth-browser": "npm run test:auth-browser -w @kanzus/api"
+    "test:auth-browser": "npm run test:auth-browser -w @kanzus/api",
+    "test:isolation-db": "tsx --test apps/api/integration/safety.integration.ts",
+    "verify:phase17b": "tsx scripts/verify-phase17b.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

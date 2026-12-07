@@ -88,3 +88,7 @@ Mode development pengujian memakai Vite 3201/API 3202; production memakai API/st
 Session kedaluwarsa dibersihkan saat menerbitkan session baru; limiter expired dapat dibersihkan operator melalui SQL `DELETE FROM auth_throttle WHERE window_end < now()` pada masa maintenance. Audit dipertahankan; kebijakan retensi/backup harus ditetapkan operator. Pisahkan akun migrator (DDL) dan runtime (DML minimum) saat mengeraskan deployment; role fondasi saat ini bukan superuser tetapi masih pemilik DB untuk migrations.
 
 Rujukan: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [OWASP CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), [plugin cookie Fastify](https://github.com/fastify/fastify-cookie).
+
+## Perubahan runner FASE 1.7
+
+Petunjuk testing schema pada DATABASE_URL di atas adalah perilaku historis FASE 1. Runner sekarang wajib memakai database terpisah melalui TEST_DATABASE_URL dan allowlist live. Tidak ada fallback ke DATABASE_URL aplikasi. Browser dapat memakai Chromium atau Edge terpasang, dan hasil tidak lagi menimpa docs/verification. Ikuti [TESTING.md](TESTING.md) dan [panduan Windows](WINDOWS-TEST-DATABASE.md).

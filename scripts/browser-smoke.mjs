@@ -1,43 +1,28 @@
-import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
 
-// Run after npm run build. This test owns a separate production server.
-const port = process.env.BROWSER_TEST_PORT || '3101';
-const host = process.env.BROWSER_TEST_HOST || '127.0.0.1';
-const origin = process.env.BROWSER_TEST_ORIGIN || `http://127.0.0.1:${port}`;
-try {
-  await fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(500) });
-  throw new Error(`Port ${port} sudah digunakan. Pilih BROWSER_TEST_PORT lain.`);
-} catch (error) {
-  if (error instanceof Error && error.message.includes('sudah digunakan')) throw error;
-}
-const server = spawn(process.execPath, ['--env-file=.env', 'apps/api/dist/server.js'], {
-  env: { ...process.env, NODE_ENV: 'production', HOST: host, PORT: port, LOG_LEVEL: 'silent' },
-  stdio: 'pipe', windowsHide: true,
-});
-let browser;
+import { createTestDatabase } from '../apps/api/integration/test-database.ts';
+import { Cleanup } from '../apps/api/integration/support/lifecycle.ts';
+import { createArtifacts } from '../apps/api/integration/support/artifacts.ts';
+import { TestBlocked } from '../apps/api/integration/support/database-safety.ts';
+import { launchTestBrowser } from '../apps/api/integration/support/browser.ts';
+import { startTestServers } from '../apps/api/integration/support/server.ts';
+const artifacts = await createArtifacts('system-browser');
+const cleanup = new Cleanup();
 const report = [];
-const check = (name) => { report.push(name); console.log(`PASS ${name}`); };
+const check = name => { report.push(name); console.log(`PASS ${name}`); };
+let status = 'FAIL'; let browserVersion = null;
 try {
-  let started = false;
-  for (let attempt = 0; attempt < 100; attempt++) {
-    if (server.exitCode !== null) throw new Error('Production server gagal dimulai. Jalankan build dan periksa .env.');
-    try { if ((await fetch(`${origin}/api/health`)).ok) { started = true; break; } } catch { /* wait for startup */ }
-    await delay(100);
-  }
-  assert.ok(started, 'Production server harus mulai dalam 10 detik');
+  const browser = await launchTestBrowser(); browserVersion = browser.version(); cleanup.add(() => browser.close());
+  const fixture = await createTestDatabase({ parentRunId: artifacts.runId }); cleanup.add(() => fixture.close());
+  const origin = await startTestServers(cleanup, fixture.connectionString);
   const databaseResponse = await fetch(`${origin}/api/ready`);
   const database = await databaseResponse.json();
-  assert.ok([200, 503].includes(databaseResponse.status));
+  assert.equal(databaseResponse.status, 200);
   const databaseReady = database.database === 'connected';
-  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
   const errors = [];
   const requests = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => errors.push('pageerror'));
   page.on('request', request => requests.push(request.url()));
   const healthResponse = page.waitForResponse(response => response.url() === `${origin}/api/health`);
   await page.goto(origin);
@@ -48,8 +33,8 @@ try {
   assert.equal((await rows.nth(1).locator('.status-badge').innerText()).trim(), databaseReady ? 'Terhubung' : 'Belum terhubung');
   assert.ok(requests.every(url => new URL(url).origin === origin), 'Browser assets and API must use the same origin without HTTPS upgrades or client localhost URLs');
   check('Production web renders and consumes real API/readiness responses');
-  await mkdir('.cache/browser', { recursive: true });
-  await page.screenshot({ path: '.cache/browser/desktop.png', fullPage: true });
+
+  await page.screenshot({ path: `${artifacts.directory}/desktop.png`, fullPage: true });
   const refreshed = page.waitForResponse(response => response.url() === `${origin}/api/ready`);
   await page.getByRole('button', { name: 'Periksa ulang' }).click();
   await refreshed;
@@ -58,7 +43,7 @@ try {
   for (const width of [390, 768]) {
     await page.setViewportSize({ width, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `No horizontal overflow at ${width}px`);
-    await page.screenshot({ path: `.cache/browser/width-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `${artifacts.directory}/width-${width}.png`, fullPage: true });
   }
   check('Mobile 390px and tablet 768px layouts have no horizontal overflow');
   await page.route('**/api/**', route => route.abort());
@@ -78,8 +63,11 @@ try {
   check('Malformed API contract never produces a connected database indicator');
   assert.deepEqual(errors, []);
   check('No uncaught browser JavaScript errors');
-  await writeFile('.cache/browser/report.json', JSON.stringify({ timestamp: new Date().toISOString(), browser: await browser.version(), database: database.database, testOrigin: origin, executedOn: 'server computer, not a second LAN device', requests, checks: report }, null, 2));
+  status = 'PASS';
+} catch (error) {
+  status = error instanceof TestBlocked ? 'BLOCKED' : 'FAIL';
+  console.error(`${status}: system browser tidak selesai; detail sensitif disembunyikan.`); process.exitCode = 1;
 } finally {
-  await browser?.close();
-  server.kill('SIGTERM');
+  try { await cleanup.close(); } catch { status = 'FAIL'; process.exitCode = 1; console.error('FAIL: cleanup system browser gagal.'); }
+  await artifacts.finish(status, report, 7, browserVersion);
 }

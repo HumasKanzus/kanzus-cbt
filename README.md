@@ -69,3 +69,7 @@ scripts/          browser smoke dan audit/konfigurasi firewall
 ```
 
 Dokumentasi: [SRS](docs/SRS.md), [arsitektur](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [authentication/security](docs/AUTHENTICATION.md), [deployment](docs/DEPLOYMENT.md), [versi](docs/VERSIONS.md), [hasil FASE 1](docs/PHASE-1-STATUS.md), [histori FASE 0](docs/PHASE-0-STATUS.md).
+
+## Testing terisolasi (FASE 1.7)
+
+Pengujian database/browser wajib menggunakan `TEST_DATABASE_URL` dan allowlist identitas/privilege terverifikasi, tanpa fallback ke database aplikasi. Hasil baru berada di `.cache/verification/<run-id>/`; bukti historis tidak ditimpa. Baca [panduan testing](docs/TESTING.md) sebelum menjalankan perintah pengujian lama. [Provisioning database testing Windows](docs/WINDOWS-TEST-DATABASE.md) disediakan untuk review operator, bukan dijalankan otomatis.

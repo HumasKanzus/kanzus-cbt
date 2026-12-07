@@ -96,3 +96,7 @@ Migration 0001 menambah auth tables dan enum. Setelah upgrade, restart server ha
 Untuk HTTPS: akhiri TLS pada endpoint yang dipercaya perangkat, pertahankan Host/Origin, set HTTP_LAN_MODE=false dan SESSION_COOKIE_SECURE=true. Cookie Secure pada HTTP biasa tidak akan dikirim browser dan login tidak dapat dipakai; jangan menyelesaikannya dengan mematikan CSRF atau menyimpan token di localStorage. Deployment HTTP LAN yang masih digunakan hanya mempunyai pengamanan aplikasi/cookie sesuai mode, bukan kerahasiaan transport jaringan. Lihat AUTHENTICATION.md.
 
 Tes autentikasi terbaru menjalankan browser otomatis pada server, bukan perangkat LAN kedua. Pengujian LAN FASE 0 dikonfirmasi pengguna sebelum FASE 1; hasil autentikasi lintas perangkat/HTTPS fisik tidak diklaim telah diuji.
+
+## Pembaruan testing FASE 1.7
+
+Jangan menjalankan integration/browser dengan koneksi database operasional. Runner membutuhkan TEST_DATABASE_URL, allowlist target, dan privilege testing terpisah. Persiapkan melalui [TESTING.md](TESTING.md); panduan [Windows testing database](WINDOWS-TEST-DATABASE.md) harus ditinjau operator. Deployment aplikasi normal tidak berubah.

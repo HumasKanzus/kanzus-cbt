@@ -1,0 +1,67 @@
+# Testing terisolasi — FASE 1.7
+
+Runner mutatif hanya memakai `TEST_DATABASE_URL`; tidak ada fallback ke `DATABASE_URL`.
+`DATABASE_URL` tetap dibaca sebagai konfigurasi aplikasi dan deny-name pembanding, tanpa koneksi ke database tersebut. Jangan mengubah `.env` operasional untuk testing. Sediakan variabel testing di environment proses/secret store. Tidak ada dependency baru.
+
+## Konfigurasi
+
+Lihat `testing.env.example` sebagai contoh metadata, bukan file yang dimuat otomatis. Tetapkan:
+
+- `TEST_DATABASE_URL`: koneksi rahasia role testing ke database terpisah.
+- `TEST_DATABASE_ALLOWED_TARGETS`: JSON array target yang secara eksplisit disetujui operator: host, port koneksi, database, role, serverAddress dan serverPort hasil query server.
+- `BROWSER_CHANNEL`: `chromium` (default; browser Playwright yang sudah terpasang) atau `msedge`.
+- `BROWSER_EXECUTABLE_PATH`: opsional, path absolut browser terpasang; jika diisi mengalahkan channel.
+
+Jangan memasukkan connection string ke argumen CLI, log, screenshot, atau Git. URL testing tidak menerima query parameters/fragment, termasuk `options` atau override host/db. Gunakan pengaturan trust/CA yang diverifikasi operator; jangan menonaktifkan TLS verification. Kebutuhan SSL melalui URL query belum didukung oleh guard ini.
+
+Allowlist bukan sekadar nama database: identitas live diperiksa dengan BEGIN READ ONLY sebelum CREATE SCHEMA. Database, current/session role, inet_server_addr/port harus cocok persis. Hostname koneksi harus cocok dengan entry allowlist; alias/IPv4/IPv6 lain memerlukan entry tersendiri. Target dengan nama database aplikasi ditolak bahkan jika host/password berbeda. Role aplikasi dan testing tidak boleh sama.
+
+Role testing harus dapat CREATE dalam database testing, tanpa superuser/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS atau membership role administratif/predefined PostgreSQL. Role tidak boleh CREATE dalam schema public, CONNECT atau memiliki database non-template lain (termasuk postgres). Verifikasi ini menghitung privilege efektif termasuk PUBLIC. Guard menolak bila metadata tidak tersedia atau identitas tidak cocok.
+
+Batas: guard mempercayai konfigurasi allowlist operator, server PostgreSQL, DNS/network dan authentication yang digunakan. Ini bukan pembuktian kriptografis identitas cluster atau perlindungan dari administrator PostgreSQL berbahaya. Untuk proxy yang menyamarkan identitas/merutekan ke backend berbeda, jangan menjalankan test; gunakan endpoint dedicated yang stabil. Pin DNS/alamat dan batasi akses role pada sisi server. Jangan menguji guard dengan DDL terhadap database operasional.
+
+## Perintah
+
+Dari root repository, setelah dependency dan browser tersedia:
+
+```
+npm test
+npm run typecheck
+npm run build
+npm run test:integration
+npm run test:isolation-db
+npm run test:auth-browser
+npm run test:browser
+```
+
+Untuk browser development, set `PHASE1_BROWSER_MODE=development` di environment proses sebelum `npm run test:auth-browser`. Windows menggunakan `$env:PHASE1_BROWSER_MODE='development'`, Linux `PHASE1_BROWSER_MODE=development npm run test:auth-browser`.
+
+Tidak ada browser yang diunduh otomatis. Browser tidak tersedia menghasilkan BLOCKED dan exit nonzero. Nonzero pada Node test runner dapat berarti guard BLOCKED; lihat pesan aman dan report, bukan anggap assertion aplikasi gagal.
+
+Test server memakai loopback dan port dinamis, bukan port aplikasi operasional. Pemeriksaan header nonce mengikat health/proxy ke child run tersebut. Konflik bind/start dilaporkan BLOCKED tanpa membunuh listener lain. Child menerima DATABASE_URL fixture testing secara eksplisit; tidak memakai `--env-file` operasional. Browser FASE 0 juga memakai fixture testing karena halaman dapat membuat session anonim.
+
+32 skenario integrasi historis dipertahankan; Node menghitung 33 termasuk parent. Auth browser memuat 16 checks; smoke FASE 0 tujuh checks. Tes baru guard/lifecycle terpisah dari jumlah historis.
+
+## Lifecycle dan hasil
+
+Setiap fixture memakai schema acak 128 bit. Guard berjalan sebelum DDL. Migration fixture berada dalam transaksi dengan search_path fixture,pg_catalog; referensi schema yang tidak direview ditolak. Tidak ada fallback public untuk objek aplikasi. Cleanup LIFO ditambahkan segera setelah schema dibuat dan mencakup rollback migration, seed, startup, test dan browser. Error cleanup menggagalkan run secara eksplisit. Schema aplikasi/migration source tidak diubah.
+
+Runner integration/browser menghasilkan `.cache/verification/<timestamp-random>/report.json` berisi run ID, commit, OS, Node, mode, browser/version jika dijalankan, status dan hitungan. PASS adalah checks yang selesai; FAIL/BLOCKED adalah kegagalan terminal, NOT_RUN sisa checks yang belum dieksekusi. Cleanup error setelah seluruh checks dapat menambah FAIL di luar jumlah checks. Artefak ini diabaikan oleh Git melalui aturan `.cache/` yang sudah ada. Historical `docs/verification` tidak ditimpa.
+
+Screenshot hanya login kosong atau halaman status fixture. Tidak menyimpan trace, HAR, cookie, request body, raw exception driver, atau password. Jangan menambahkan trace/screenshot form berisi kredensial tanpa redaksi dan review.
+
+Fixture juga menulis ownership.json sebelum DDL: schema tepat, target nonrahasia, run ID dan parent run ID bila tersedia. Gunakan manifest ini untuk rekonsiliasi recovery; keberadaannya bukan izin menghapus resource.
+
+SIGKILL, crash OS, atau pemadaman dapat melewati finally. Recovery manual: identifikasi run ID, waktu, target testing dan schema tepat dari katalog/log operator; pastikan bukan resource run aktif; backup bila perlu; tinjau kepemilikan dan relasi sebelum menghapus SATU schema tersebut. Jangan menghapus massal berdasarkan prefix. Jangan menghapus database aplikasi. Stop proses hanya bila PID dan port terbukti milik test run.
+
+Panduan provisioning Windows: [WINDOWS-TEST-DATABASE.md](WINDOWS-TEST-DATABASE.md). Tidak ada klaim verifikasi Windows dari Cloud Linux.
+
+## Remediasi R1–R3 (FASE 1.7B)
+
+Pool testing memakai Client yang menahan penyelesaian connect hingga verifikasi read-only pada koneksi fisik yang sama selesai. Semua koneksi migration, seed, query, replacement dan cleanup melalui gerbang ini. Child API dan Vite menerima DATABASE_URL fixture dan memakai preload testing sebelum server aplikasi diimpor; tidak ada perubahan factory/runtime aplikasi. Ini bukan async pool event listener. Kegagalan verifikasi menutup koneksi dan memblokir query aplikasi/DROP; ownership manifest dipertahankan untuk recovery. Identitas endpoint bukan identitas cluster kriptografis: operator tetap harus menjamin endpoint stabil dan autentikasi tepercaya; jangan menggunakan proxy yang dapat menyamarkan identitas backend.
+
+Akuisisi fixture paralel menggunakan allSettled dan mencatat setiap resource sukses segera. Jika salah satu gagal, seluruh hasil ditunggu dan seluruh resource sukses dibersihkan; error inisialisasi serta cleanup disimpan terpisah tanpa menampilkan detail sensitif. Error cleanup tidak menjadi PASS.
+
+Setiap report menyimpan manifest path/SHA-256 source tracked dan untracked relevan, perubahan tracked, penghapusan, baseline/branch/dirty, fingerprint agregat deterministik dan identitas konfigurasi nonrahasia. Source, migration, build/test config, manifest dan lockfile tercakup; .env/data/trace/screenshot/artefak dikecualikan. Fingerprint diperiksa sebelum dan sesudah run; source yang berubah membuat report FAIL dan exit nonzero. Bekukan source sebelum regresi final. Bukti durable harus menyalin hanya report/manifest/ringkasan tersanitasi terpilih ke lampiran review, bukan seluruh .cache. Commit baseline saja bukan identitas perubahan uncommitted.
+
+Untuk regresi final dari satu snapshot source, gunakan `npm run verify:phase17b` setelah seluruh perubahan dibekukan. Driver menjalankan unit, typecheck, build, isolation database, integration, browser production/development, regresi browser dan git diff --check. Gunakan VERIFICATION_EVIDENCE_DIR di luar checkout untuk ringkasan durable. Driver hanya menyalin report JSON tersanitasi dari jendela run ini beserta SHA-256; tidak menyalin ownership endpoint, raw log, screenshot, trace, atau .env. Run yang source-nya berubah/mismatch tetap gagal dan bukan bukti final. Tidak ada commit/push yang dilakukan driver.
