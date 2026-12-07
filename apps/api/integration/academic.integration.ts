@@ -12,7 +12,7 @@ type Body={id:string;items:Array<Record<string,unknown>>;placements:Array<Record
 class Client {
  cookie='';csrf='';
  constructor(readonly app:FastifyInstance){}
- async call(method:HTTPMethods,url:string,payload?:unknown,csrf=true){const r=await this.app.inject({method,url,headers:{host:'school.test',origin:'http://school.test','content-type':'application/json',cookie:this.cookie,'x-csrf-token':csrf?this.csrf:''},...(payload===undefined?{}:{payload:JSON.stringify(payload)})});const cookie=r.headers['set-cookie'];if(cookie)this.cookie=(Array.isArray(cookie)?cookie[0]!:cookie).split(';')[0]!;const body=(r.statusCode===204?{}:r.json()) as Body;if(typeof body.csrfToken==='string')this.csrf=body.csrfToken;return{status:r.statusCode,body};}
+ async call(method:HTTPMethods,url:string,payload?:unknown,csrf=true){const r=await this.app.inject({method,url,headers:{host:'school.test',origin:'http://school.test','content-type':'application/json',cookie:this.cookie,'x-csrf-token':csrf?this.csrf:''},...(payload===undefined?{}:{payload:JSON.stringify(payload)})});const cookie=r.headers['set-cookie'];if(cookie)this.cookie=(Array.isArray(cookie)?cookie[0]!:cookie).split(';')[0]!;const body=(r.statusCode===204?{}:r.json()) as Body;if(typeof body.csrfToken==='string')this.csrf=body.csrfToken;return{status:r.statusCode,body,headers:r.headers};}
  async login(username:string,password:string){await this.call('GET','/api/auth/session');assert.equal((await this.call('POST','/api/auth/login',{username,password})).status,200);}
 }
 async function workbook(kind:'students'|'teachers',data:string[][]){const w=new ExcelJS.Workbook();const s=w.addWorksheet('Data');s.addRow(kind==='students'?['NIS','NAMA_LENGKAP','USERNAME','KELAS']:['NAMA_LENGKAP','USERNAME']);data.forEach(row=>s.addRow(row));return Buffer.from(await w.xlsx.writeBuffer()).toString('base64');}
@@ -92,6 +92,29 @@ test('FASE 2 academic master data — real PostgreSQL and existing safety guard'
   assert.equal((await teacher.call('POST',`${base}/subjects`,{code:'DENIED',name:'Denied',active:true})).status,403);
   assert.equal((await teacher.call('GET',`${outside}/students`)).status,403);
  });
+ await run('Teacher rosters exclude ineligible students while administrators retain placement history',async()=>{
+  const id=f.accounts.studenta!.id;
+  const verify=async(eligible:boolean)=>{
+   const students=await teacher.call('GET',`${base}/students`);assert.equal(students.status,200);assert.equal(students.body.items.some(row=>row.id===id),eligible);
+   const placements=await teacher.call('GET',`${base}/placements`);assert.equal(placements.status,200);assert.equal(placements.body.items.some(row=>row.user_id===id),eligible);
+   const classes=await teacher.call('GET',`${base}/classes`);assert.equal(classes.status,200);assert.equal(classes.body.items.find(row=>row.id===b)!.student_count,eligible?1:0);
+   for(const manager of [sa,admin]){
+    const history=await manager.call('GET',`${base}/placements`);assert.equal(history.status,200);
+    const retained=history.body.items.filter(row=>row.user_id===id);assert.equal(retained.length,2);assert.equal(retained.filter(row=>row.active).length,1);
+   }
+  };
+  try{
+   await verify(true);
+   await f.repo.updateUser(id,{active:false});await verify(false);
+   await f.repo.updateUser(id,{active:true,role:'TEACHER'});await verify(false);
+   await f.repo.updateUser(id,{role:'STUDENT'});
+   await f.database.db.execute(sql`update auth_memberships set active=false where user_id=${id} and unit_id=${f.unitA.id}`);await verify(false);
+  }finally{
+   await f.repo.updateUser(id,{active:true,role:'STUDENT'});
+   await f.database.db.execute(sql`update auth_memberships set active=true where user_id=${id} and unit_id=${f.unitA.id}`);
+  }
+  await verify(true);
+ });
  await run('Revoking explicit assignment removes teacher academic access immediately',async()=>{
   const input={teacher_id:f.accounts.teachera!.id,year_id:year,semester_id:sem,class_id:b,subject_id:subject,active:false};assert.equal((await sa.call('PUT',`${base}/assignments/${assignment}`,input)).status,200);
   assert.equal((await teacher.call('GET',`${base}/students`)).body.items.length,0);
@@ -109,7 +132,7 @@ test('FASE 2 academic master data — real PostgreSQL and existing safety guard'
  await run('Excel student preview preserves zero-prefixed NIS/username and imports atomically',async()=>{
   const file=await workbook('students',[['000001','Siswa Import','000001','VII A'],['000002','Siswa Import Dua','000002','VII A']]);const payload={kind:'students',year_id:year,file};
   const preview=await sa.call('POST',`${base}/import/preview`,payload);assert.equal(preview.body.valid,true);assert.equal((preview.body.rows as Array<{nis:string}>)[0]!.nis,'000001');
-  const imported=await sa.call('POST',`${base}/import/confirm`,payload);assert.equal(imported.status,200);assert.equal(imported.body.count,2);assert.notEqual(imported.body.credentials[0]!.password,imported.body.credentials[1]!.password);
+  const imported=await sa.call('POST',`${base}/import/confirm`,payload);assert.equal(imported.status,200);assert.equal(imported.headers['cache-control'],'no-store');assert.equal(imported.body.count,2);assert.notEqual(imported.body.credentials[0]!.password,imported.body.credentials[1]!.password);
   const client=new Client(app);await client.login('000001',imported.body.credentials[0]!.password);assert.equal((await client.call('GET','/api/auth/me')).status,200);assert.equal((await client.call('GET',`${base}/classes`)).status,403);
  });
  await run('Excel invalid rows, unknown classes and duplicates reject without partial insert',async()=>{
@@ -118,7 +141,7 @@ test('FASE 2 academic master data — real PostgreSQL and existing safety guard'
  });
  await run('Excel teacher import provisions usable unique credentials, and re-import never overwrites',async()=>{
   const payload={kind:'teachers',year_id:year,file:await workbook('teachers',[['Guru Import','teacher-import']])};assert.equal((await sa.call('POST',`${base}/import/preview`,payload)).body.valid,true);
-  const result=await sa.call('POST',`${base}/import/confirm`,payload);assert.equal(result.body.count,1);const client=new Client(app);await client.login('teacher-import',result.body.credentials[0]!.password);
+  const result=await sa.call('POST',`${base}/import/confirm`,payload);assert.equal(result.headers['cache-control'],'no-store');assert.equal(result.body.count,1);const client=new Client(app);await client.login('teacher-import',result.body.credentials[0]!.password);
   assert.equal((await sa.call('POST',`${base}/import/confirm`,payload)).status,400);
  });
  await run('Backend revalidates changed data after an earlier valid preview',async()=>{
@@ -136,5 +159,5 @@ test('FASE 2 academic master data — real PostgreSQL and existing safety guard'
   assert.equal((await sa.call('GET',`${base}/placements`)).body.items.filter(p=>p.active&&p.user_id===f.accounts.studenta!.id).length,1);
  });
  status='PASS';
- }finally{try{await cleanup.close();}catch{status='FAIL';throw new Error('Academic cleanup failed');}finally{await artifacts.finish(status,checks,20);}}
+ }finally{try{await cleanup.close();}catch{status='FAIL';throw new Error('Academic cleanup failed');}finally{await artifacts.finish(status,checks,21);}}
 });

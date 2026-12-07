@@ -37,7 +37,7 @@ export class AcademicService {
     if(user.role==='STUDENT')scope=sql`t.user_id=${user.id}`;
     if(user.role==='TEACHER') {
       if(kind==='classes')scope=this.teacherClass(user,unit,sql`t.id`);
-      else if(kind==='placements')scope=sql`t.active and ${this.teacherClass(user,unit,sql`t.class_id`)}`;
+      else if(kind==='placements')scope=sql`t.active and u.active and u.role='STUDENT' and m.active and ${this.teacherClass(user,unit,sql`t.class_id`)}`;
       else if(kind==='assignments')scope=sql`t.teacher_id=${user.id}`;
       else scope=sql`exists(select 1 from academic_assignments a where a.unit_id=${unit} and a.teacher_id=${user.id} and a.active and ${kind==='years'?sql`a.year_id=t.id`:kind==='semesters'?sql`a.semester_id=t.id`:sql`a.subject_id=t.id`})`;
     }
@@ -95,7 +95,7 @@ export class AcademicService {
   async people(actor:UserRow,unit:string,role:'STUDENT'|'TEACHER',year?:string) {
     const repo=this.auth.repo;const user=await this.scope(repo,actor,unit);
     if(user.role==='STUDENT'||user.role==='TEACHER'&&role==='TEACHER')throw forbidden();
-    const scope=user.role==='TEACHER'?sql`p.active and ${this.teacherClass(user,unit,sql`p.class_id`)}`:sql`true`;
+    const scope=user.role==='TEACHER'?sql`u.active and p.active and ${this.teacherClass(user,unit,sql`p.class_id`)}`:sql`true`;
     return rows(repo,sql`select u.id,u.username,u.display_name,u.active,u.must_change_password,m.nis,p.class_id,p.year_id,c.name as class_name,y.name as year_name from auth_users u join auth_memberships m on m.user_id=u.id and m.unit_id=${unit} and m.active left join academic_placements p on p.user_id=u.id and p.unit_id=${unit} and p.active ${year?sql`and p.year_id=${year}`:sql``} left join academic_classes c on c.id=p.class_id left join academic_years y on y.id=p.year_id where u.role=${role} and ${scope} order by u.display_name,u.id,p.year_id`);
   }
   async person(actor:UserRow,unit:string,role:'STUDENT'|'TEACHER',input:unknown,meta:RequestMeta,id?:string) {
