@@ -37,9 +37,9 @@ export async function startTestServers(cleanup: Cleanup, connectionString: strin
     return child;
   }
   // Preload binds readiness to this child, preventing a bind race from testing another server.
-  const preload = fileURLToPath(new URL('./server-identity.mjs', import.meta.url));
+  const preload = new URL('./server-identity.mjs', import.meta.url).href;
   const config = readTestConfig();
-  const guardPreload = fileURLToPath(new URL('./database-preload.ts', import.meta.url));
+  const guardPreload = new URL('./database-preload.ts', import.meta.url).href;
   const api = await start(['--import', 'tsx/esm', '--import', guardPreload, '--import', preload, fileURLToPath(new URL('../../dist/server.js', import.meta.url))], {
     ...process.env, TEST_APPLICATION_IDENTITY: JSON.stringify({database: config.applicationDatabase, role: config.applicationRole}), DATABASE_URL: connectionString, NODE_ENV: development ? 'development' : 'production', HOST: '127.0.0.1', PORT: String(apiPort),
     LOG_LEVEL: 'silent', HTTP_LAN_MODE: 'true', SESSION_COOKIE_SECURE: 'false', TEST_SERVER_NONCE: nonce,

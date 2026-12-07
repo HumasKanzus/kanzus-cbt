@@ -1,5 +1,17 @@
 # Laporan FASE 1 — Authentication & Role Management
 
+## Validasi MVP terbaru — 8 Desember 2026
+
+**READY FOR FASE 2 REVIEW.** Fungsi utama FASE 1 dan pengujian kritis lolos; integrasi Git dan dimulainya FASE 2 tetap menunggu persetujuan pengguna. Hasil historis di bawah dipertahankan sebagai catatan, bukan jumlah test terbaru.
+
+- Perbaikan Windows ESM sudah diterapkan: dua preload pada `apps/api/integration/support/server.ts` memakai file URL `.href`. Database safety guard, identity nonce, dan cleanup tetap aktif. Tiga regression test tambahan berada di `apps/api/test/remediation.test.ts`.
+- Pengujian ulang aktual pada Windows, Node 24.21.0, PostgreSQL testing 19.0 dan Microsoft Edge 158.0.4370.61, pukul 05:14–05:15 WIB (UTC+07): unit/safety **37/37**, database isolation **1/1 composite**, integration **33/33 termasuk parent (32 skenario)**, Edge production **16/16**, Edge development **16/16**, regresi browser FASE 0 **7/7**. Typecheck, production build, dan diff check seluruhnya exit 0.
+- Authentication, session, empat role, manajemen akun, aktivasi/nonaktivasi, reset/ganti password, audit, penolakan privilege escalation, CSRF, limiter login, NIS per unit, dan isolasi lintas unit tercakup dalam suite yang lolos.
+- Dedicated cluster yang sudah tersedia digunakan: `kanzus_cbt_test`, runner `kanzus_test`, loopback port 55432. Guard memverifikasi identitas dan privilege sebelum query testing. Tidak ada provisioning ulang atau automated testing ke database operasional. Fixture schema dan tabel aplikasi testing sebelum/sesudah masing-masing **0**. `.env` operasional tidak berubah; kredensial testing hanya berada di environment proses dan telah dibersihkan.
+- Ringkasan/log lokal: `.cache/mvp-phase1-20261208-051441/summary.json` dan log suite dalam direktori yang sama. Artefak ini diabaikan Git; tidak dibuat ZIP atau audit tambahan. Tidak ditemukan critical bug yang menghalangi fitur FASE 1 dalam pengujian tersebut. Bug ESM sebelumnya sudah diperbaiki; tidak diperlukan perubahan business logic baru.
+- Hasil ini bukan uji 180 peserta serentak atau uji autentikasi pada perangkat LAN fisik kedua. Uji beban, autosave/recovery jawaban, timer server, submission idempotent, grading, kompatibilitas smartphone nyata, backup/restore dan simulasi ujian menjadi prioritas fase ujian sebelum penggunaan ujian riil. Panduan backup dasar tetap di `DATABASE.md`; restore belum diuji pada run ini. Deployment tetap LAN; jangan membuka aplikasi ke internet tanpa pengamanan deployment yang memadai.
+- Branch lokal `fix/windows-esm-preload`; patch belum di-commit. Tidak melakukan commit, push, merge, atau memulai FASE 2.
+
 ## Status: SELESAI — implementasi dan pengujian, menunggu persetujuan pengguna
 
 Tanggal: **7 Desember 2026**, Windows, Node.js 24.21.0, PostgreSQL 19.0. FASE 0 ditutup berdasarkan konfirmasi eksplisit pengguna saat memulai fase ini. FASE 2 tidak dikerjakan.
