@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-07T06:17:46.955Z",
+  "browser": "158.0.4370.61",
+  "database": "connected",
+  "testOrigin": "http://192.168.100.194:3101",
+  "executedOn": "server computer, not a second LAN device",
+  "requests": [
+    "http://192.168.100.194:3101/",
+    "http://192.168.100.194:3101/assets/index-CdijoKmz.js",
+    "http://192.168.100.194:3101/assets/index-CfUeQ5AO.css",
+    "http://192.168.100.194:3101/assets/home-page-L1MiIzXq.js",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready",
+    "http://192.168.100.194:3101/",
+    "http://192.168.100.194:3101/assets/index-CdijoKmz.js",
+    "http://192.168.100.194:3101/assets/index-CfUeQ5AO.css",
+    "http://192.168.100.194:3101/assets/home-page-L1MiIzXq.js",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready",
+    "http://192.168.100.194:3101/api/health",
+    "http://192.168.100.194:3101/api/ready"
+  ],
+  "checks": [
+    "Production web renders and consumes real API/readiness responses",
+    "Refresh button performs a new readiness request",
+    "Mobile 390px and tablet 768px layouts have no horizontal overflow",
+    "Network outage is shown truthfully without a stuck loading state",
+    "Retry recovers after API network access returns",
+    "Malformed API contract never produces a connected database indicator",
+    "No uncaught browser JavaScript errors"
+  ]
+}

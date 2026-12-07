@@ -1,0 +1,546 @@
+{
+  "timestamp": "2026-12-07T08:10:57.314Z",
+  "tables": [
+    {
+      "table_name": "auth_audit_logs"
+    },
+    {
+      "table_name": "auth_memberships"
+    },
+    {
+      "table_name": "auth_sessions"
+    },
+    {
+      "table_name": "auth_throttle"
+    },
+    {
+      "table_name": "auth_users"
+    },
+    {
+      "table_name": "education_units"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "target_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "unit_id",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "event",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "outcome",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "source_ip",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "request_id",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_memberships",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_memberships",
+      "column_name": "unit_id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_memberships",
+      "column_name": "nis",
+      "data_type": "character varying",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "auth_memberships",
+      "column_name": "assignments",
+      "data_type": "jsonb",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_memberships",
+      "column_name": "active",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "token_hash",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "selected_unit_id",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_throttle",
+      "column_name": "key",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_throttle",
+      "column_name": "attempts",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_throttle",
+      "column_name": "window_end",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "username",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "display_name",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "password_hash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "role",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "active",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "must_change_password",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "auth_users",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "education_units",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "education_units",
+      "column_name": "code",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "education_units",
+      "column_name": "name",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "education_units",
+      "column_name": "active",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "education_units",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_actor_id_auth_users_id_fk",
+      "definition": "FOREIGN KEY (actor_id) REFERENCES auth_users(id)"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_event_not_null",
+      "definition": "NOT NULL event"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_outcome_not_null",
+      "definition": "NOT NULL outcome"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_request_id_not_null",
+      "definition": "NOT NULL request_id"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_source_ip_not_null",
+      "definition": "NOT NULL source_ip"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_target_user_id_auth_users_id_fk",
+      "definition": "FOREIGN KEY (target_user_id) REFERENCES auth_users(id)"
+    },
+    {
+      "table_name": "auth_audit_logs",
+      "name": "auth_audit_logs_unit_id_education_units_id_fk",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES education_units(id)"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_active_not_null",
+      "definition": "NOT NULL active"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_assignments_not_null",
+      "definition": "NOT NULL assignments"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_unit_id_education_units_id_fk",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES education_units(id)"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_unit_id_not_null",
+      "definition": "NOT NULL unit_id"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_user_id_auth_users_id_fk",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth_users(id)"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_user_id_not_null",
+      "definition": "NOT NULL user_id"
+    },
+    {
+      "table_name": "auth_memberships",
+      "name": "auth_memberships_user_id_unit_id_pk",
+      "definition": "PRIMARY KEY (user_id, unit_id)"
+    },
+    {
+      "table_name": "auth_sessions",
+      "name": "auth_sessions_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "table_name": "auth_sessions",
+      "name": "auth_sessions_expires_at_not_null",
+      "definition": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "auth_sessions",
+      "name": "auth_sessions_pkey",
+      "definition": "PRIMARY KEY (token_hash)"
+    },
+    {
+      "table_name": "auth_sessions",
+      "name": "auth_sessions_selected_unit_id_education_units_id_fk",
+      "definition": "FOREIGN KEY (selected_unit_id) REFERENCES education_units(id)"
+    },
+    {
+      "table_name": "auth_sessions",
+      "name": "auth_sessions_token_hash_not_null",
+      "definition": "NOT NULL token_hash"
+    },
+    {
+      "table_name": "auth_sessions",
+      "name": "auth_sessions_user_id_auth_users_id_fk",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth_users(id)"
+    },
+    {
+      "table_name": "auth_throttle",
+      "name": "auth_throttle_attempts_not_null",
+      "definition": "NOT NULL attempts"
+    },
+    {
+      "table_name": "auth_throttle",
+      "name": "auth_throttle_key_not_null",
+      "definition": "NOT NULL key"
+    },
+    {
+      "table_name": "auth_throttle",
+      "name": "auth_throttle_pkey",
+      "definition": "PRIMARY KEY (key)"
+    },
+    {
+      "table_name": "auth_throttle",
+      "name": "auth_throttle_window_end_not_null",
+      "definition": "NOT NULL window_end"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_active_not_null",
+      "definition": "NOT NULL active"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_display_name_not_null",
+      "definition": "NOT NULL display_name"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_must_change_password_not_null",
+      "definition": "NOT NULL must_change_password"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_password_hash_not_null",
+      "definition": "NOT NULL password_hash"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_role_not_null",
+      "definition": "NOT NULL role"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_updated_at_not_null",
+      "definition": "NOT NULL updated_at"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_username_normalized",
+      "definition": "CHECK (((username)::text = lower((username)::text)))"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_username_not_null",
+      "definition": "NOT NULL username"
+    },
+    {
+      "table_name": "auth_users",
+      "name": "auth_users_username_unique",
+      "definition": "UNIQUE (username)"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_active_not_null",
+      "definition": "NOT NULL active"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_code_not_null",
+      "definition": "NOT NULL code"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_code_unique",
+      "definition": "UNIQUE (code)"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_name_not_null",
+      "definition": "NOT NULL name"
+    },
+    {
+      "table_name": "education_units",
+      "name": "education_units_pkey",
+      "definition": "PRIMARY KEY (id)"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "auth_audit_logs",
+      "indexname": "auth_audit_logs_pkey",
+      "indexdef": "CREATE UNIQUE INDEX auth_audit_logs_pkey ON public.auth_audit_logs USING btree (id)"
+    },
+    {
+      "tablename": "auth_audit_logs",
+      "indexname": "auth_audit_unit_time_idx",
+      "indexdef": "CREATE INDEX auth_audit_unit_time_idx ON public.auth_audit_logs USING btree (unit_id, created_at)"
+    },
+    {
+      "tablename": "auth_memberships",
+      "indexname": "auth_memberships_unit_idx",
+      "indexdef": "CREATE INDEX auth_memberships_unit_idx ON public.auth_memberships USING btree (unit_id)"
+    },
+    {
+      "tablename": "auth_memberships",
+      "indexname": "auth_memberships_unit_nis_unique",
+      "indexdef": "CREATE UNIQUE INDEX auth_memberships_unit_nis_unique ON public.auth_memberships USING btree (unit_id, nis) WHERE (nis IS NOT NULL)"
+    },
+    {
+      "tablename": "auth_memberships",
+      "indexname": "auth_memberships_user_id_unit_id_pk",
+      "indexdef": "CREATE UNIQUE INDEX auth_memberships_user_id_unit_id_pk ON public.auth_memberships USING btree (user_id, unit_id)"
+    },
+    {
+      "tablename": "auth_sessions",
+      "indexname": "auth_sessions_expiry_idx",
+      "indexdef": "CREATE INDEX auth_sessions_expiry_idx ON public.auth_sessions USING btree (expires_at)"
+    },
+    {
+      "tablename": "auth_sessions",
+      "indexname": "auth_sessions_pkey",
+      "indexdef": "CREATE UNIQUE INDEX auth_sessions_pkey ON public.auth_sessions USING btree (token_hash)"
+    },
+    {
+      "tablename": "auth_sessions",
+      "indexname": "auth_sessions_user_idx",
+      "indexdef": "CREATE INDEX auth_sessions_user_idx ON public.auth_sessions USING btree (user_id)"
+    },
+    {
+      "tablename": "auth_throttle",
+      "indexname": "auth_throttle_pkey",
+      "indexdef": "CREATE UNIQUE INDEX auth_throttle_pkey ON public.auth_throttle USING btree (key)"
+    },
+    {
+      "tablename": "auth_users",
+      "indexname": "auth_users_pkey",
+      "indexdef": "CREATE UNIQUE INDEX auth_users_pkey ON public.auth_users USING btree (id)"
+    },
+    {
+      "tablename": "auth_users",
+      "indexname": "auth_users_username_unique",
+      "indexdef": "CREATE UNIQUE INDEX auth_users_username_unique ON public.auth_users USING btree (username)"
+    },
+    {
+      "tablename": "education_units",
+      "indexname": "education_units_code_unique",
+      "indexdef": "CREATE UNIQUE INDEX education_units_code_unique ON public.education_units USING btree (code)"
+    },
+    {
+      "tablename": "education_units",
+      "indexname": "education_units_pkey",
+      "indexdef": "CREATE UNIQUE INDEX education_units_pkey ON public.education_units USING btree (id)"
+    }
+  ],
+  "counts": {
+    "units": 0,
+    "users": 0,
+    "migrations": 2
+  },
+  "remainingTestSchemas": []
+}

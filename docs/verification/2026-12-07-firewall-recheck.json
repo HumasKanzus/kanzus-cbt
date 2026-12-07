@@ -1,0 +1,10 @@
+{
+  "Timestamp": "2026-12-07T13:25:57.6354492+07:00",
+  "OperatorReportedSuccess": true,
+  "RuleSearch": {
+    "PersistentStore": [],
+    "ActiveStore": []
+  },
+  "AppliedByAgent": false,
+  "Reason": "Agent is not Windows Administrator; operator execution output requested to reconcile missing rules."
+}

@@ -1,0 +1,2611 @@
+{
+  "timestamp": "2026-12-07T14:03:54.8856096+07:00",
+  "profiles": [
+    {
+      "Name": "Domain",
+      "Enabled": 1,
+      "DefaultInboundAction": 4,
+      "AllowInboundRules": 1,
+      "AllowLocalFirewallRules": 1,
+      "AllowLocalIPsecRules": 1
+    },
+    {
+      "Name": "Private",
+      "Enabled": 1,
+      "DefaultInboundAction": 4,
+      "AllowInboundRules": 1,
+      "AllowLocalFirewallRules": 1,
+      "AllowLocalIPsecRules": 1
+    },
+    {
+      "Name": "Public",
+      "Enabled": 1,
+      "DefaultInboundAction": 4,
+      "AllowInboundRules": 1,
+      "AllowLocalFirewallRules": 1,
+      "AllowLocalIPsecRules": 1
+    }
+  ],
+  "physicalAdapters": [
+    {
+      "Name": "Wi-Fi",
+      "Status": "Up"
+    },
+    {
+      "Name": "Ethernet",
+      "Status": "Disconnected"
+    }
+  ],
+  "databaseConnections": [
+    {
+      "LocalAddress": "::1",
+      "LocalPort": 5432,
+      "RemoteAddress": "::1",
+      "RemotePort": 65249
+    },
+    {
+      "LocalAddress": "::1",
+      "LocalPort": 5432,
+      "RemoteAddress": "::1",
+      "RemotePort": 54601
+    },
+    {
+      "LocalAddress": "::1",
+      "LocalPort": 5432,
+      "RemoteAddress": "::1",
+      "RemotePort": 53550
+    }
+  ],
+  "stores": {
+    "PersistentStore": {
+      "totalRules": 614,
+      "inboundCandidatesForTcp5432": 140,
+      "enabledCandidates": 88,
+      "authenticatedBypassCount": 0,
+      "unrelatedChangedRules": [],
+      "exact5432Rules": [
+        {
+          "Name": "Kanzus-CBT-Database-Network-Block",
+          "DisplayName": "KANZUS CBT - Block PostgreSQL on physical network interfaces",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Block",
+          "Profile": "Any",
+          "Protocol": "TCP",
+          "LocalPort": [
+            "5432"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": null,
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Wi-Fi",
+            "Ethernet"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        }
+      ],
+      "generalProgramAndServiceAnyRules": [
+        {
+          "Name": "{977074DF-3F19-4F98-900B-5C3BC5AE0AF2}",
+          "DisplayName": "@{MicrosoftWindows.LKG.DesktopSpotlight_1000.22621.4601.0_x64__cw5n1h2txyewy?ms-resource://MicrosoftWindows.LKG.DesktopSpotlight/resources/ProductPkgDisplayName}",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-871603867-1956767142-1714397840-2712520481-806242124-4039901707-806910222",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{A1C5891C-C2F6-4A19-8260-BDA063C099A9}",
+          "DisplayName": "Your account",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2434737943-167758768-3180539153-984336765-1107280622-3591121930-2677285773",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{5966DF7D-83C0-4473-8C4B-4D33C6077473}",
+          "DisplayName": "Start",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-515815643-2845804217-1874292103-218650560-777617685-4287762684-137415000",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{030C63DE-230F-4CB7-BFE0-99B8A8818BE4}",
+          "DisplayName": "Desktop App Web Viewer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1310292540-1029022339-4008023048-2190398717-53961996-4257829345-603366646",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{3427DFFA-5910-4D6E-8AF4-0153E07386E1}",
+          "DisplayName": "Mail and Calendar",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2551677095-2355568638-4209445997-2436930744-3692183382-387691378-1866284433",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{37D9A468-1634-4472-9194-E12D26D5AC42}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{488879C3-D518-4FC5-BEAF-C84C38D1BD07}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1865096472-3228082684-3088735348-2044108251-975292724-3239066845-4226050315",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{11245501-64A7-4072-B299-0CF4BBB51D8A}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1865096472-3228082684-3088735348-2044108251-975292724-3239066845-4226050315",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{BB3B9CFE-B617-44AF-963C-4D02957DB83E}",
+          "DisplayName": "Work or school account",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1910091885-1573563583-1104941280-2418270861-3411158377-2822700936-2990310272",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F945DC07-ECCE-4FF3-8AE6-2ADE71AC3E36}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-283421221-3183566570-1718213290-751554359-3541592344-2312209569-3374928651",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C472C1E9-B2F8-4FB8-B27E-C12589E44834}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{3560ECE5-1623-4E18-A749-E482727948E9}",
+          "DisplayName": "Feedback Hub",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-599759058-3479938838-1253218824-33263930-1483063708-2104800716-3218279855",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{5FC04A57-E4F9-42C1-99D8-D5D066E55000}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F55519BD-3258-40C5-8116-46CFC49CBCE4}",
+          "DisplayName": "Feedback Hub",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-599759058-3479938838-1253218824-33263930-1483063708-2104800716-3218279855",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{00C0F8FA-3E1B-45AD-AE40-1664916D34E6}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{00DF9219-DF9A-43D1-9090-AC7C55BCE045}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-283421221-3183566570-1718213290-751554359-3541592344-2312209569-3374928651",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C4293674-C562-44E2-B978-D150D43D0076}",
+          "DisplayName": "Movies & TV",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2967553933-3217682302-2494645345-2077017737-3805576244-585965800-1797614741",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{4F1B79D4-C113-4EDC-9D62-DD243098B3A4}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{E92F1F40-0986-495A-902C-15FBA6A8F83B}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{2F478F4E-E5AA-4E51-A16A-3D902DCFF52E}",
+          "DisplayName": "Movies & TV",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2967553933-3217682302-2494645345-2077017737-3805576244-585965800-1797614741",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{ACD1B222-3BB1-482E-8FCC-950F7D0D8D89}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{1A2E0854-8ADA-4A82-A7E3-EC88868088C2}",
+          "DisplayName": "Mail and Calendar",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2551677095-2355568638-4209445997-2436930744-3692183382-387691378-1866284433",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{3637DBD2-715F-4ABE-9F95-90C7E96B64E0}",
+          "DisplayName": "Feedback Hub",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-599759058-3479938838-1253218824-33263930-1483063708-2104800716-3218279855",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F80F7ECE-865F-4265-BCBD-6FF7B9820A3A}",
+          "DisplayName": "Game Bar",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1714399563-1326177402-2048222277-143663168-2151391019-765408921-4098702777",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C5B8D893-F95D-4163-84B2-7104F7CD7121}",
+          "DisplayName": "Microsoft To Do",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2537927067-2140208811-1083047336-3825492100-1188134376-3459723148-3131426163",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{04B22710-415A-4B8F-8248-32598A3134DD}",
+          "DisplayName": "Windows Security",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2743877165-1931364543-2468930561-3765762410-1162139025-1178895811-1086226821",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F0C86378-D3B9-4639-ABE9-90E629522F72}",
+          "DisplayName": "Windows Media Player",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-3132517012-1571311091-3263739450-2968124769-4061529133-2106415361-233808003",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{85EC372C-7F2F-49D3-A1A8-A7C20D2A9C00}",
+          "DisplayName": "Microsoft Store",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1609473798-1231923017-684268153-4268514328-882773646-2760585773-1760938157",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C5784073-8D7D-4659-8726-7936CB5118D3}",
+          "DisplayName": "Windows Camera",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-447965956-1595884426-2614601585-2128949372-556907266-1570989533-1058743812",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{6BC8F846-6405-4780-B9CB-641C818CF799}",
+          "DisplayName": "XBOX",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1723189366-2159580849-2248400763-1481059666-1951766778-2756563051-3565589001",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{4B596649-65CE-4F81-86F8-83421E98D65C}",
+          "DisplayName": "Store Experience Host",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2246242352-370130666-2593524754-1827188282-2313440240-2317694540-2761805292",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{84F7FEAA-9CBF-4D3C-83FD-A985C2B8BF64}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "Kanzus-CBT-Database-Network-Block",
+          "DisplayName": "KANZUS CBT - Block PostgreSQL on physical network interfaces",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Block",
+          "Profile": "Any",
+          "Protocol": "TCP",
+          "LocalPort": [
+            "5432"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": null,
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Wi-Fi",
+            "Ethernet"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        }
+      ],
+      "preexistingProjectRules": [
+        "Kanzus-CBT-Database-Network-Block",
+        "Kanzus-CBT-Application-LAN-Allow"
+      ]
+    },
+    "ActiveStore": {
+      "totalRules": 614,
+      "inboundCandidatesForTcp5432": 140,
+      "enabledCandidates": 88,
+      "authenticatedBypassCount": 0,
+      "unrelatedChangedRules": [],
+      "exact5432Rules": [
+        {
+          "Name": "Kanzus-CBT-Database-Network-Block",
+          "DisplayName": "KANZUS CBT - Block PostgreSQL on physical network interfaces",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Block",
+          "Profile": "Any",
+          "Protocol": "TCP",
+          "LocalPort": [
+            "5432"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": null,
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Wi-Fi",
+            "Ethernet"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        }
+      ],
+      "generalProgramAndServiceAnyRules": [
+        {
+          "Name": "{977074DF-3F19-4F98-900B-5C3BC5AE0AF2}",
+          "DisplayName": "@{MicrosoftWindows.LKG.DesktopSpotlight_1000.22621.4601.0_x64__cw5n1h2txyewy?ms-resource://MicrosoftWindows.LKG.DesktopSpotlight/resources/ProductPkgDisplayName}",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-871603867-1956767142-1714397840-2712520481-806242124-4039901707-806910222",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{A1C5891C-C2F6-4A19-8260-BDA063C099A9}",
+          "DisplayName": "Your account",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2434737943-167758768-3180539153-984336765-1107280622-3591121930-2677285773",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{5966DF7D-83C0-4473-8C4B-4D33C6077473}",
+          "DisplayName": "Start",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-515815643-2845804217-1874292103-218650560-777617685-4287762684-137415000",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{030C63DE-230F-4CB7-BFE0-99B8A8818BE4}",
+          "DisplayName": "Desktop App Web Viewer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1310292540-1029022339-4008023048-2190398717-53961996-4257829345-603366646",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{3427DFFA-5910-4D6E-8AF4-0153E07386E1}",
+          "DisplayName": "Mail and Calendar",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2551677095-2355568638-4209445997-2436930744-3692183382-387691378-1866284433",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{37D9A468-1634-4472-9194-E12D26D5AC42}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{488879C3-D518-4FC5-BEAF-C84C38D1BD07}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1865096472-3228082684-3088735348-2044108251-975292724-3239066845-4226050315",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{11245501-64A7-4072-B299-0CF4BBB51D8A}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1865096472-3228082684-3088735348-2044108251-975292724-3239066845-4226050315",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{BB3B9CFE-B617-44AF-963C-4D02957DB83E}",
+          "DisplayName": "Work or school account",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1910091885-1573563583-1104941280-2418270861-3411158377-2822700936-2990310272",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F945DC07-ECCE-4FF3-8AE6-2ADE71AC3E36}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-283421221-3183566570-1718213290-751554359-3541592344-2312209569-3374928651",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C472C1E9-B2F8-4FB8-B27E-C12589E44834}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{3560ECE5-1623-4E18-A749-E482727948E9}",
+          "DisplayName": "Feedback Hub",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-599759058-3479938838-1253218824-33263930-1483063708-2104800716-3218279855",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{5FC04A57-E4F9-42C1-99D8-D5D066E55000}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F55519BD-3258-40C5-8116-46CFC49CBCE4}",
+          "DisplayName": "Feedback Hub",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-599759058-3479938838-1253218824-33263930-1483063708-2104800716-3218279855",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{00C0F8FA-3E1B-45AD-AE40-1664916D34E6}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{00DF9219-DF9A-43D1-9090-AC7C55BCE045}",
+          "DisplayName": "Windows Feature Experience Pack",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-283421221-3183566570-1718213290-751554359-3541592344-2312209569-3374928651",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C4293674-C562-44E2-B978-D150D43D0076}",
+          "DisplayName": "Movies & TV",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2967553933-3217682302-2494645345-2077017737-3805576244-585965800-1797614741",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{4F1B79D4-C113-4EDC-9D62-DD243098B3A4}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{E92F1F40-0986-495A-902C-15FBA6A8F83B}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{2F478F4E-E5AA-4E51-A16A-3D902DCFF52E}",
+          "DisplayName": "Movies & TV",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2967553933-3217682302-2494645345-2077017737-3805576244-585965800-1797614741",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{ACD1B222-3BB1-482E-8FCC-950F7D0D8D89}",
+          "DisplayName": "MSN Weather",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2040986369-264322980-3882385089-1970153872-3662121739-3363227934-2464603330",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{1A2E0854-8ADA-4A82-A7E3-EC88868088C2}",
+          "DisplayName": "Mail and Calendar",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2551677095-2355568638-4209445997-2436930744-3692183382-387691378-1866284433",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{3637DBD2-715F-4ABE-9F95-90C7E96B64E0}",
+          "DisplayName": "Feedback Hub",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-599759058-3479938838-1253218824-33263930-1483063708-2104800716-3218279855",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F80F7ECE-865F-4265-BCBD-6FF7B9820A3A}",
+          "DisplayName": "Game Bar",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1714399563-1326177402-2048222277-143663168-2151391019-765408921-4098702777",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C5B8D893-F95D-4163-84B2-7104F7CD7121}",
+          "DisplayName": "Microsoft To Do",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2537927067-2140208811-1083047336-3825492100-1188134376-3459723148-3131426163",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{04B22710-415A-4B8F-8248-32598A3134DD}",
+          "DisplayName": "Windows Security",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2743877165-1931364543-2468930561-3765762410-1162139025-1178895811-1086226821",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{F0C86378-D3B9-4639-ABE9-90E629522F72}",
+          "DisplayName": "Windows Media Player",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-3132517012-1571311091-3263739450-2968124769-4061529133-2106415361-233808003",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{85EC372C-7F2F-49D3-A1A8-A7C20D2A9C00}",
+          "DisplayName": "Microsoft Store",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private, Public",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1609473798-1231923017-684268153-4268514328-882773646-2760585773-1760938157",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Allow",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{C5784073-8D7D-4659-8726-7936CB5118D3}",
+          "DisplayName": "Windows Camera",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-447965956-1595884426-2614601585-2128949372-556907266-1570989533-1058743812",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{6BC8F846-6405-4780-B9CB-641C818CF799}",
+          "DisplayName": "XBOX",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-1723189366-2159580849-2248400763-1481059666-1951766778-2756563051-3565589001",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{4B596649-65CE-4F81-86F8-83421E98D65C}",
+          "DisplayName": "Store Experience Host",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2246242352-370130666-2593524754-1827188282-2313440240-2317694540-2761805292",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "{84F7FEAA-9CBF-4D3C-83FD-A985C2B8BF64}",
+          "DisplayName": "App Installer",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Allow",
+          "Profile": "Domain, Private",
+          "Protocol": "Any",
+          "LocalPort": [
+            "Any"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": "S-1-15-2-2473817148-3930944034-1235795307-187980641-3967865409-1804095407-1113801530",
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Any"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        },
+        {
+          "Name": "Kanzus-CBT-Database-Network-Block",
+          "DisplayName": "KANZUS CBT - Block PostgreSQL on physical network interfaces",
+          "Enabled": "True",
+          "Direction": "Inbound",
+          "Action": "Block",
+          "Profile": "Any",
+          "Protocol": "TCP",
+          "LocalPort": [
+            "5432"
+          ],
+          "RemotePort": [
+            "Any"
+          ],
+          "LocalAddress": [
+            "Any"
+          ],
+          "RemoteAddress": [
+            "Any"
+          ],
+          "Program": "Any",
+          "Package": null,
+          "Service": "Any",
+          "InterfaceAlias": [
+            "Wi-Fi",
+            "Ethernet"
+          ],
+          "Authentication": "NotRequired",
+          "Encryption": "NotRequired",
+          "OverrideBlockRules": "False",
+          "LocalUser": "Any",
+          "RemoteUser": "Any",
+          "RemoteMachine": "Any",
+          "EdgeTraversalPolicy": "Block",
+          "PolicyStoreSource": "PersistentStore",
+          "PolicyStoreSourceType": "Local",
+          "PortAssessment": "Matches"
+        }
+      ],
+      "preexistingProjectRules": [
+        "Kanzus-CBT-Database-Network-Block",
+        "Kanzus-CBT-Application-LAN-Allow"
+      ]
+    }
+  }
+}

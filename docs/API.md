@@ -1,0 +1,72 @@
+# REST API — FASE 0 dan FASE 1
+
+Base path `/api`. Semua kontrak status didefinisikan dalam `packages/shared/src/index.ts`. Kontrak authentication dibagikan melalui packages/shared/src/auth.ts.
+
+| Method | Endpoint | Respons |
+| --- | --- | --- |
+| GET | `/api/health` | 200 jika proses API dapat melayani request |
+| GET | `/api/ready` | 200 jika SELECT 1 lewat Drizzle lolos; 503 jika koneksi/query gagal |
+
+Kedua endpoint tidak menerima query parameter. Query tidak dikenal menghasilkan 400. Endpoint status bersifat publik di LAN dan tidak mengekspos connection string atau detail driver.
+
+```json
+{"service":"kanzus-api","status":"ok","timestamp":"2026-12-07T00:00:00.000Z"}
+```
+
+```json
+{"service":"kanzus-api","status":"ready","database":"connected","timestamp":"2026-12-07T00:00:00.000Z"}
+```
+
+```json
+{"service":"kanzus-api","status":"not_ready","database":"unavailable","timestamp":"2026-12-07T00:00:00.000Z"}
+```
+
+Error terpusat:
+
+```json
+{"error":{"code":"VALIDATION_ERROR","message":"Permintaan tidak valid.","requestId":"req-1"}}
+```
+
+Kode lain: `NOT_FOUND` (404), `REQUEST_ERROR` (4xx Fastify), `INTERNAL_ERROR` (500, pesan generik). Body error tidak menyertakan stack trace. Koneksi DB yang gagal pada readiness memakai kontrak readiness, bukan error envelope.
+
+API menggunakan `Cache-Control: no-store`, Helmet dan CORS origin eksplisit. CORS tidak mencegah alat CLI atau request server lain; firewall dan autentikasi kelak tetap diperlukan sesuai scope.
+
+Untuk HTTP LAN, `HTTP_LAN_MODE=true` secara eksplisit menonaktifkan hanya directive CSP upgrade-insecure-requests serta HSTS. CSP lainnya tetap aktif. Default konfigurasi false mempertahankan kedua header HTTPS. Pengujian regresi memeriksa kedua mode. Readiness FASE 0 memeriksa dependensi eksternal wajib PostgreSQL melalui SELECT 1 nyata; validitas migration/schema diuji terpisah, bukan setiap request readiness.
+
+Pengujian manual PowerShell:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/api/health
+Invoke-RestMethod http://localhost:3001/api/ready
+```
+
+Jika DB belum siap, PowerShell akan melempar error HTTP 503 pada perintah kedua; lihat body respons untuk status database. Frontend menangani 503 tersebut dan menampilkan status belum terhubung. Tombol Periksa ulang menjalankan probe baru, tanpa polling berkala.
+
+## Endpoint FASE 1
+
+| Method | Path | Kewenangan |
+| --- | --- | --- |
+| GET | /api/auth/session | Publik; session anonim + CSRF atau identitas session aktif |
+| POST | /api/auth/login | Session anonim + CSRF/Origin, username/password |
+| POST | /api/auth/logout | Session + CSRF/Origin; 204, revoke dan clear cookie |
+| GET | /api/auth/me | Akun aktif, termasuk yang wajib ganti password |
+| POST | /api/auth/select-unit | Akun aktif dengan unit server-authorized |
+| PATCH | /api/auth/profile | Profil sendiri; hanya displayName |
+| POST | /api/auth/change-password | Akun aktif; currentPassword/newPassword; rotasi session |
+| GET | /api/units | Daftar unit aktif sesuai kewenangan |
+| POST | /api/units | Super Admin; code/name, 201 |
+| GET | /api/units/:unitId/me | Identitas sendiri dalam unit yang diizinkan; NIS/penugasan milik sendiri |
+| GET | /api/accounts?after=username | Super Admin/Admin Unit, 50 row dipindai per page; accounts + nextCursor |
+| GET | /api/accounts/:id | Target harus seluruhnya dalam lingkup pengelola |
+| POST | /api/accounts | Buat akun berwenang; temporaryPassword kuat; 201 |
+| PUT | /api/accounts/:id | Ganti field akun dan membership berwenang, revoke semua session target |
+| POST | /api/accounts/:id/reset-password | Pengelola berwenang; temporaryPassword; wajib ganti dan revoke |
+| GET | /api/audit?before=ISO | Super Admin semua; Admin Unit hanya unit sendiri; maksimal 100 event |
+
+Semua mutation memerlukan cookie, Origin tepat, X-CSRF-Token dan application/json. GET session mengembalikan user (nullable), units, selectedUnitId, csrfToken dan expiresAt; token cookie mentah tidak dikembalikan. GET me sama, tetapi mensyaratkan identitas login. Login/change-password/select-unit mengembalikan state session terbaru; frontend harus memakai csrfToken baru setelah rotasi. Tidak ada token localStorage.
+
+Body create akun: username, displayName, role, active, memberships [{unitId, nis, assignments}], temporaryPassword. PUT sama tanpa temporaryPassword. Body strict menolak field client tak dikenal (termasuk role pada profil/login). SUPER_ADMIN boleh memberships kosong; role lain wajib minimal satu unit; STUDENT wajib NIS, TEACHER boleh assignments; role lain tidak boleh mengisi atribut tersebut.
+
+Kode auth: UNAUTHENTICATED 401, INVALID_CREDENTIALS 401 (pesan sama untuk akun tak dikenal/password salah/nonaktif), FORBIDDEN 403, PASSWORD_CHANGE_REQUIRED 403, CSRF_INVALID 403, ORIGIN_INVALID 403, RATE_LIMITED 429, CONFLICT 409, AUTH_BUSY 503. Query/body/password/hash/cookie tidak masuk log. Cookie Secure mengikuti konfigurasi eksplisit deployment; lihat AUTHENTICATION.md.
+
+Dashboard belum mempunyai endpoint ujian, daftar nilai atau CRUD kelas. /units/:unitId/me tidak menerima userId target dan selalu membaca identitas pemohon sendiri.

@@ -1,0 +1,48 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { sessionSchema, type SessionState } from '@kanzus/shared';
+
+type Auth = {
+  state: SessionState | null; loading: boolean; error: string;
+  refresh: () => Promise<void>;
+  request: <T>(path: string, method?: string, body?: unknown) => Promise<T>;
+  accept: (value: unknown) => void;
+};
+const AuthContext = createContext<Auth | null>(null);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<SessionState | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const inFlight = useRef<Promise<void> | null>(null);
+  const accept = useCallback((value: unknown) => setState(sessionSchema.parse(value)), []);
+  const refresh = useCallback((): Promise<void> => {
+    if (inFlight.current) return inFlight.current;
+    const pending = (async () => {
+      setLoading(true); setError('');
+      try {
+        const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error('Layanan akun belum tersedia. Periksa koneksi server.');
+        accept(await response.json());
+      } catch { setError('Layanan akun belum tersedia. Periksa koneksi server lalu coba lagi.'); }
+      finally { setLoading(false); }
+    })();
+    inFlight.current = pending;
+    void pending.finally(() => { if (inFlight.current === pending) inFlight.current = null; });
+    return pending;
+  }, [accept]);
+  useEffect(() => { void refresh(); }, [refresh]);
+  const request = useCallback(async <T,>(path: string, method = 'GET', body?: unknown): Promise<T> => {
+    const response = await fetch(path, {
+      method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(20000),
+      headers: { 'Content-Type': 'application/json', ...(state ? { 'X-CSRF-Token': state.csrfToken } : {}) },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!response.ok) {
+      if (response.status === 401) void refresh();
+      const data = await response.json() as { error?: { message?: string } };
+      throw new Error(data.error?.message ?? 'Permintaan tidak berhasil.');
+    }
+    return (response.status === 204 ? undefined : await response.json()) as T;
+  }, [state, refresh]);
+  return <AuthContext.Provider value={{ state, loading, error, refresh, request, accept }}>{children}</AuthContext.Provider>;
+}
+export function useAuth() { const value = useContext(AuthContext); if (!value) throw new Error('AuthProvider diperlukan.'); return value; }

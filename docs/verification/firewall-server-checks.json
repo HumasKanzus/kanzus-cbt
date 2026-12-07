@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-12-07T07:07:01.466Z",
+  "databaseChecks": [
+    {
+      "host": "localhost",
+      "port": 5432,
+      "result": "connected",
+      "probe": 1
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 5432,
+      "result": "connected",
+      "probe": 1
+    }
+  ],
+  "httpChecks": [
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/api/health",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T07:07:01.552Z"
+      }
+    },
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/api/ready",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T07:07:01.577Z"
+      }
+    },
+    {
+      "origin": "http://192.168.0.185:3001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "http://192.168.0.185:3001",
+      "path": "/api/health",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T07:07:01.581Z"
+      }
+    },
+    {
+      "origin": "http://192.168.0.185:3001",
+      "path": "/api/ready",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T07:07:01.583Z"
+      }
+    }
+  ],
+  "serverLanIp": "192.168.0.185",
+  "executedOn": "server computer, not the second device"
+}

@@ -1,0 +1,11 @@
+﻿{
+    "StartedAt":  "2026-12-07T14:03:24.0849589+07:00",
+    "Administrator":  true,
+    "ScriptExitCode":  0,
+    "Status":  "AppliedAndAudited",
+    "UnrelatedRuleChanges":  [
+
+                             ],
+    "CompletedAt":  "2026-12-07T14:03:57.4117928+07:00",
+    "WrapperExitCode":  0
+}

@@ -1,0 +1,79 @@
+{
+  "recordedAt": "2026-12-07T06:24:09.201Z",
+  "source": "Production Fastify request/response logs collected after HTTP LAN fix",
+  "userConfirmation": "Halaman dan readiness berhasil; script firewall berhasil",
+  "userDeviceType": "Not supplied",
+  "firewallConfirmationStatus": "User reported success; project rules not found by read-only audit in ActiveStore or PersistentStore, awaiting execution output",
+  "requests": [
+    {
+      "timeUtc": "2026-12-07T06:18:02.673Z",
+      "requestId": "req-1",
+      "sourceIp": "192.168.100.184",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:02.731Z",
+      "requestId": "req-2",
+      "sourceIp": "192.168.100.184",
+      "path": "/assets/index-CdijoKmz.js",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:02.732Z",
+      "requestId": "req-3",
+      "sourceIp": "192.168.100.184",
+      "path": "/assets/index-CfUeQ5AO.css",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:03.859Z",
+      "requestId": "req-4",
+      "sourceIp": "192.168.100.184",
+      "path": "/assets/home-page-L1MiIzXq.js",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:03.860Z",
+      "requestId": "req-5",
+      "sourceIp": "192.168.100.184",
+      "path": "/favicon.ico",
+      "status": 404
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:04.159Z",
+      "requestId": "req-6",
+      "sourceIp": "192.168.100.184",
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:04.161Z",
+      "requestId": "req-7",
+      "sourceIp": "192.168.100.184",
+      "path": "/api/ready",
+      "status": null
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:04.178Z",
+      "requestId": "req-8",
+      "sourceIp": "192.168.100.184",
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:18:04.178Z",
+      "requestId": "req-9",
+      "sourceIp": "192.168.100.184",
+      "path": "/api/ready",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-07T06:20:49.207Z",
+      "requestId": "req-k",
+      "sourceIp": "192.168.100.184",
+      "path": "/api/ready",
+      "status": 200
+    }
+  ]
+}

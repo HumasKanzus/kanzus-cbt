@@ -1,0 +1,40 @@
+{
+  "name": "kanzus-cbt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "npm": ">=11 <13"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @kanzus/shared && concurrently -k -n shared,api,web \"npm run build -w @kanzus/shared -- --watch\" \"npm run dev -w @kanzus/api\" \"npm run dev -w @kanzus/web\"",
+    "build": "npm run build -w @kanzus/shared && npm run build -w @kanzus/api && npm run build -w @kanzus/web",
+    "typecheck": "npm run build -w @kanzus/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @kanzus/shared && npm run test -w @kanzus/api",
+    "start": "npm run start -w @kanzus/api",
+    "db:generate": "npm run db:generate -w @kanzus/api",
+    "db:migrate": "npm run db:migrate -w @kanzus/api",
+    "db:check": "npm run db:check -w @kanzus/api",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "admin:bootstrap": "npm run admin:bootstrap -w @kanzus/api",
+    "test:integration": "npm run build -w @kanzus/shared && npm run test:integration -w @kanzus/api",
+    "test:auth-browser": "npm run test:auth-browser -w @kanzus/api"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "concurrently": "10.1.0",
+    "playwright": "1.65.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  }
+}

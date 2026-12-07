@@ -1,0 +1,26 @@
+{
+  "Timestamp": "2026-12-07T13:19:22.4701617+07:00",
+  "ProjectRules": [],
+  "NetworkProfiles": [
+    {
+      "InterfaceAlias": "Wi-Fi",
+      "Category": "Public"
+    }
+  ],
+  "DatabaseListeners": [
+    {
+      "LocalAddress": "::",
+      "LocalPort": 5432
+    },
+    {
+      "LocalAddress": "0.0.0.0",
+      "LocalPort": 5432
+    }
+  ],
+  "ApplicationListeners": [
+    {
+      "LocalAddress": "0.0.0.0",
+      "LocalPort": 3001
+    }
+  ]
+}

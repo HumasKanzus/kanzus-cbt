@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-12-07T08:05:36.556Z",
+  "database": "real PostgreSQL, isolated schema",
+  "mode": "Vite proxy + development API",
+  "origin": "http://127.0.0.1:3201",
+  "executedOn": "server browser automation, not a second physical device",
+  "checks": [
+    "Anonymous frontend protected route redirects to login",
+    "Super Admin login and multi-unit selection work in a real browser",
+    "Session cookie is HttpOnly and no authentication data is stored in localStorage",
+    "Administrator creates a unit-scoped student account through the UI",
+    "Account activation/deactivation works through the UI",
+    "Administrator password reset works through the UI",
+    "Account changes appear on the audit page",
+    "Temporary password forces change before student dashboard and own NIS access",
+    "Profile edits persist through the UI",
+    "Student cannot navigate into account management",
+    "Logout clears the authenticated browser state",
+    "ADMIN_UNIT dashboard displays server-scoped identity and actions",
+    "TEACHER dashboard displays server-scoped identity and actions",
+    "STUDENT dashboard displays server-scoped identity and actions",
+    "Login renders without horizontal overflow at mobile/tablet/desktop sizes",
+    "No uncaught JavaScript errors in authentication flows"
+  ],
+  "count": 16
+}

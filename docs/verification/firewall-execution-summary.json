@@ -1,0 +1,12 @@
+{
+  "StartedAt": "2026-12-07T14:03:24.0849589+07:00",
+  "Administrator": true,
+  "ScriptExitCode": 0,
+  "Status": "AppliedAndAudited",
+  "UnrelatedRuleChanges": [],
+  "CompletedAt": "2026-12-07T14:03:57.4117928+07:00",
+  "WrapperExitCode": 0,
+  "AuditedScript": "scripts/Configure-LanFirewall.ps1",
+  "AuditedScriptSha256": "22bb60bf1f6dceed7ef52b703e87ce7e6a885ae674809324e2ab1e543c8ebf38",
+  "ClientTcpTestStatus": "Pending actual output from second Windows computer; target 192.168.0.185"
+}

@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-07T08:11:25.735Z",
+  "origin": "http://192.168.0.185:3001",
+  "requests": [
+    {
+      "path": "/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/accounts",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T08:11:25.767Z"
+      }
+    },
+    {
+      "path": "/api/ready",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T08:11:25.903Z"
+      }
+    },
+    {
+      "path": "/api/auth/session",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "anonymous": true,
+      "csrfPresent": true,
+      "cookie": {
+        "httpOnly": true,
+        "sameSiteLax": true,
+        "secure": false
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/accounts",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/audit",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8"
+    }
+  ]
+}

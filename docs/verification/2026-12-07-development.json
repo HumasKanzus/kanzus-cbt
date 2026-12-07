@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-12-07T06:21:40.276Z",
+  "executedOn": "server computer, not a second LAN device",
+  "apiPort": 3002,
+  "vitePort": 5173,
+  "requests": [
+    {
+      "origin": "http://127.0.0.1:5173",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "http://127.0.0.1:5173",
+      "path": "/api/health",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T06:21:38.823Z"
+      }
+    },
+    {
+      "origin": "http://127.0.0.1:5173",
+      "path": "/api/ready",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T06:21:38.862Z"
+      }
+    },
+    {
+      "origin": "http://192.168.100.194:5173",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "http://192.168.100.194:5173",
+      "path": "/api/health",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T06:21:38.911Z"
+      }
+    },
+    {
+      "origin": "http://192.168.100.194:5173",
+      "path": "/api/ready",
+      "status": 200,
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T06:21:38.915Z"
+      }
+    }
+  ],
+  "browserRequests": [
+    "http://192.168.100.194:5173/",
+    "http://192.168.100.194:5173/@vite/client",
+    "http://192.168.100.194:5173/src/main.tsx",
+    "http://192.168.100.194:5173/@react-refresh",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/react.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/react-dom_client.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/react-router-dom.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/src/styles.css",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/react-sijrCFge.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/rolldown-runtime-nwr4M8im.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/react-dom-DGjkXpB1.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/@fs/C:/Users/HUMAS%20SIM%20RS/Documents/Codex/Kanzus%20CBT/node_modules/vite/dist/client/env.mjs",
+    "http://192.168.100.194:5173/src/pages/home-page.tsx",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/lucide-react.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/src/components/ui/button.tsx",
+    "http://192.168.100.194:5173/src/hooks/use-system-status.ts",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/@radix-ui_react-slot.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/class-variance-authority.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/src/lib/utils.ts",
+    "http://192.168.100.194:5173/src/lib/system-api.ts",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/clsx.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/tailwind-merge.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/@fs/C:/Users/HUMAS%20SIM%20RS/Documents/Codex/Kanzus%20CBT/packages/shared/dist/index.js",
+    "http://192.168.100.194:5173/node_modules/.vite/deps/zod.js?v=b7b1ac71",
+    "http://192.168.100.194:5173/api/health",
+    "http://192.168.100.194:5173/api/ready",
+    "http://192.168.100.194:5173/api/health",
+    "http://192.168.100.194:5173/api/ready"
+  ],
+  "connectedServices": 2,
+  "uncaughtErrors": []
+}

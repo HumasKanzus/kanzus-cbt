@@ -1,0 +1,214 @@
+{
+  "timestamp": "2026-12-07T06:12:44.730Z",
+  "checks": [
+    "Exact table set and five education_units columns match schema",
+    "Primary key, unique constraint, not-null flags, defaults and indexes match migration",
+    "Exactly one migration row after two migration runs; SHA-256 and timestamp match source",
+    "Real database connection failure yields readiness 503 while liveness stays 200",
+    "Production HTML, health and database readiness return 200 via loopback and server LAN IP; secret file and unknown API return 404"
+  ],
+  "runtime": {
+    "version": "19.0",
+    "listen_addresses": "*",
+    "port": "5432",
+    "superuser": false,
+    "createdb": false,
+    "createrole": false
+  },
+  "tables": [
+    {
+      "table_schema": "drizzle",
+      "table_name": "__drizzle_migrations"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "education_units"
+    }
+  ],
+  "columns": [
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()",
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "code",
+      "data_type": "character varying",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": 32
+    },
+    {
+      "column_name": "name",
+      "data_type": "character varying",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": 160
+    },
+    {
+      "column_name": "active",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "character_maximum_length": null
+    }
+  ],
+  "constraints": [
+    {
+      "name": "education_units_active_not_null",
+      "type": "n",
+      "definition": "NOT NULL active"
+    },
+    {
+      "name": "education_units_code_not_null",
+      "type": "n",
+      "definition": "NOT NULL code"
+    },
+    {
+      "name": "education_units_code_unique",
+      "type": "u",
+      "definition": "UNIQUE (code)"
+    },
+    {
+      "name": "education_units_created_at_not_null",
+      "type": "n",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "name": "education_units_id_not_null",
+      "type": "n",
+      "definition": "NOT NULL id"
+    },
+    {
+      "name": "education_units_name_not_null",
+      "type": "n",
+      "definition": "NOT NULL name"
+    },
+    {
+      "name": "education_units_pkey",
+      "type": "p",
+      "definition": "PRIMARY KEY (id)"
+    }
+  ],
+  "indexes": [
+    {
+      "indexname": "education_units_code_unique",
+      "indexdef": "CREATE UNIQUE INDEX education_units_code_unique ON public.education_units USING btree (code)"
+    },
+    {
+      "indexname": "education_units_pkey",
+      "indexdef": "CREATE UNIQUE INDEX education_units_pkey ON public.education_units USING btree (id)"
+    }
+  ],
+  "migrations": [
+    {
+      "id": 1,
+      "hash": "fe1dc4f9b92fc8e8da348a3fd71ab6a9917e7c7210eee36f5ac6541b3f38c8c6",
+      "created_at": "1796620445238"
+    }
+  ],
+  "failureProbe": {
+    "healthHttp": 200,
+    "readyHttp": 503,
+    "body": {
+      "service": "kanzus-api",
+      "status": "not_ready",
+      "database": "unavailable",
+      "timestamp": "2026-12-07T06:12:44.868Z"
+    },
+    "method": "Real PostgreSQL pool directed to closed loopback port; main PostgreSQL service untouched"
+  },
+  "production": [
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T06:12:44.884Z"
+      }
+    },
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/api/ready",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T06:12:44.912Z"
+      }
+    },
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/.env",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "origin": "http://127.0.0.1:3001",
+      "path": "/api/missing",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "origin": "http://192.168.100.194:3001",
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "origin": "http://192.168.100.194:3001",
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "service": "kanzus-api",
+        "status": "ok",
+        "timestamp": "2026-12-07T06:12:44.919Z"
+      }
+    },
+    {
+      "origin": "http://192.168.100.194:3001",
+      "path": "/api/ready",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "service": "kanzus-api",
+        "status": "ready",
+        "database": "connected",
+        "timestamp": "2026-12-07T06:12:44.921Z"
+      }
+    },
+    {
+      "origin": "http://192.168.100.194:3001",
+      "path": "/.env",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "origin": "http://192.168.100.194:3001",
+      "path": "/api/missing",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8"
+    }
+  ]
+}
