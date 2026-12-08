@@ -40,7 +40,9 @@
     "test:grading-load": "tsx apps/api/integration/grading-load.ts",
     "test:monitoring": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/monitoring.integration.ts",
     "test:monitoring-browser": "tsx apps/api/integration/monitoring-browser.ts",
-    "test:monitoring-load": "tsx apps/api/integration/monitoring-load.ts"
+    "test:monitoring-load": "tsx apps/api/integration/monitoring-load.ts",
+    "test:phase8": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/phase8.integration.ts",
+    "test:phase8-browser": "tsx apps/api/integration/phase8-browser.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

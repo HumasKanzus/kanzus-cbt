@@ -97,3 +97,13 @@ Penilaian hanya membaca SUBMITTED MANUAL/DEADLINE dari immutable exam snapshots 
 ## FASE 7 — Exam Monitoring dan Proctor Control Center
 
 Pengawasan berwenang menyediakan satu baris per participant snapshot, status utama mutually exclusive, progress persisted sesuai semantic Engine, server time/deadline tanpa perubahan, activity signal nonabsolut, histori visibility/fullscreen/unlock, existing authorized unlock dan export keikutsertaan terpisah dari export nilai. Dashboard polling ringan tanpa overlap, pause hidden, scope cancellation dan stale warning; tidak memuat jawaban, keys, token, binary gambar atau nilai. Heartbeat session-bound menulis tabel activity kecil secara throttled, tanpa memodifikasi attempt/answer. Tidak ada force submit/reset/tambahan waktu atau penalty berdasarkan koneksi. Detail kontrak/bukti FASE 7 ada di PHASE-7-STATUS.md.
+
+
+## Kebutuhan FASE 8 — Professional UI/UX & Operational Improvements
+
+- Live token rotation untuk DRAFT/PUBLISHED sebelum ends_at, dengan alasan 5–500 karakter saat regenerasi, authorization unit/ownership/assignment aktif, konfirmasi operator, audit exam ID/reason, hash-only storage, no-store dan limiter existing. Token lama ditolak pada attempt baru setelah commit; attempt aktif/jawaban/revision/deadline/receipt/snapshot tetap utuh. Rotasi/start diserialisasikan melalui exam row lock.
+- Tombol salin token memakai Clipboard API dengan fallback selection untuk HTTP LAN; token hanya state RAM, tidak browser storage/log.
+- Global unit switcher sesuai session scope; konfirmasi unsaved work, unmount/reset workspace, abort pending requests dan generation guard account/session/unit; monitoring hotfix 401/403 tetap berlaku.
+- Sistem visual modern academic navy/white, grouped sidebar berikon, login, empat dashboard sesuai role, statistik aktual dan setup checklist, akademik, bank soal, wizard ujian, workspace siswa, monitoring dan grading; label fase pembangunan dihapus dari produk.
+- Responsive 390/768/1440, accessible labels/focus/skip link/keyboard/reduced motion, modeless monitoring dialog Escape/return focus. Route/module lazy loading dan vendor splitting tanpa dependency baru.
+- Acceptance: token rotation concurrency/start/autosave, audit/reason/rate limit, unit isolation dan pending response, alur sintetis SMP sampai grading/release/export Excel, regresi UI relevan, migration aditif, safety/isolation, typecheck/build/diff check. Benchmark Engine hanya diulang bila hot path berubah. Windows/Edge/LAN aktual tetap memerlukan pengujian lokal.

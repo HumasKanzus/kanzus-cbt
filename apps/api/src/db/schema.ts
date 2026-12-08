@@ -49,6 +49,7 @@ export const auditLogs = pgTable('auth_audit_logs', {
   targetUserId: uuid('target_user_id').references(() => users.id),
   unitId: uuid('unit_id').references(() => educationUnits.id),
   event: varchar('event', { length: 64 }).notNull(),
+  metadata: jsonb('metadata').$type<Record<string, unknown>>().notNull().default({}),
   outcome: varchar('outcome', { length: 16 }).notNull(),
   sourceIp: varchar('source_ip', { length: 64 }).notNull(),
   requestId: varchar('request_id', { length: 128 }).notNull(),

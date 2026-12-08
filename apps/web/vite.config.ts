@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     build: { rolldownOptions: { output: { codeSplitting: { groups: [
       { name: 'validation', test: /node_modules[\\/]zod[\\/]/ },
-      { name: 'react-runtime', test: /node_modules[\\/](?:react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+      { name: 'routing', test: /node_modules[\\/](?:react-router|react-router-dom)[\\/]/ },
+      { name: 'react-runtime', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
     ] } } } },
     server: { host: '0.0.0.0', port: 5173, strictPort: true, proxy: { '/api': { target: env.API_PROXY_TARGET || 'http://127.0.0.1:3001' } } },
     preview: { host: '127.0.0.1', port: 4173 },

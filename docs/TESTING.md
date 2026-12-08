@@ -132,3 +132,16 @@ Jalankan unit, typecheck, build, isolation-db (sendiri), seluruh required backen
 `test:monitoring-load` menjalankan combined Engine workload minimal 300 detik: 180 akun/session/start, 40 soal/lima tipe/empat gambar, autosave burst+sustained+jitter/retry/stale probes, heartbeat semua siswa sekitar25 detik, lima pengawas polling sekitar10 detik, history/unlock, actual API restart, worker expiry, concurrent submission dan direct integrity. Ini sekaligus mengulang sustained Engine benchmark dengan activity baru; durasi tidak diturunkan ke60 detik untuk menghindari gap verifikasi heartbeat. Benchmark Cloud real HTTP/PostgreSQL bukan Windows/LAN.
 
 Gunakan guard/allowlist disposable existing. Jangan mengedit source saat runner fingerprint existing aktif. Jalankan isolation-db sendiri setelah fixtures lain selesai. Report tersanitasi di `.cache/verification/<run>/report.json` dan monitoring-metrics.json; ringkasan durable pada PHASE-7-STATUS. Tidak ada dump/trace/cookie/answer yang perlu di-commit.
+
+
+## FASE 8 — targeted acceptance
+
+Gunakan PostgreSQL disposable/allowlist dan Chromium existing; jangan mengarahkan runner ke database operasional.
+
+- `npm run test:phase8`: live token rotation dengan authorization/reason/audit/limiter, concurrent rotation/start/autosave, active answer/deadline/snapshot preservation, serta upgrade metadata audit mempertahankan histori.
+- `npm run test:phase8-browser`: 10 kelompok, fixture synthetic SMP kelas VII melalui Academic/Question/Exam services existing, login guru, rotasi token saat jadwal aktif, clipboard fallback HTTP, siswa start/save lima tipe/submit, auto/manual grading, finalize/release, student visibility dan Excel export, audit reason, pending response unit switch, responsive 390/768/1440. Save fixture deterministik memakai Engine API asli, bukan typing seluruh jawaban lewat UI; submission dan penilaian dijalankan lewat UI.
+- Regresi terdampak: `test:exams`, `test:exams-browser`, `test:questions-browser`, `test:academic-browser`, `test:monitoring-browser` (termasuk security hotfix), `test:grading-browser`, `test:exam-engine-browser`, `test:auth-browser`, `npm test`, `test:isolation-db`, typecheck/build/diff check.
+- Tidak mengulang sustained 180 peserta karena Engine backend/heartbeat/answer paths identik dengan baseline; concurrency operasi baru dibuktikan dengan PostgreSQL nyata. Upgrade operasional tidak dijalankan.
+- Preview gambar sintetis ditulis di `.cache/verification/<run>/` (di-ignore), tanpa password/token pada screenshot preview yang diserahkan. Tidak memasukkan raw artifacts ke Git.
+
+Hasil dan batas aktual: `docs/PHASE-8-STATUS.md`.
