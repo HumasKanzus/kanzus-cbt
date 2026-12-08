@@ -79,3 +79,8 @@ Index unique auth_memberships_unit_nis_unique adalah (unit_id, nis) WHERE nis IS
 Penghapusan akun/unit tidak disediakan. Menghapus keanggotaan lewat form menonaktifkan row lama; upsert mengaktifkan/memperbarui pasangan yang sama. Session boleh dihapus saat logout/revokasi/expired. Audit tetap disimpan. FK memakai NO ACTION; tidak ada cascade penghapusan data produksi.
 
 Role superuser PostgreSQL tidak diperlukan aplikasi. Bootstrap memakai role aplikasi dan transaksi; perintah npm run admin:bootstrap dijalankan operator lokal dengan password masked. Tes membuat dan menghapus hanya schema phase1_test_<acak> milik pengujian. Bukti migration aktual dan row count ada di PHASE-1-STATUS.md.
+
+
+## Final readiness FASE 9
+
+Tidak ada migration atau perubahan schema baru. Panduan backup/restore lengkap tersedia di [BACKUP-RESTORE.md](BACKUP-RESTORE.md); Cloud melakukan pg_dump/pg_restore custom pada schema disposable dan membandingkan seluruh31 tabel, bukan mengakses DB sekolah. Full database/roles/ACL/config restore tetap perlu dilakukan pada instance validation lokal. Pemisahan role runtime/migrator dan privilege efektif termasuk PUBLIC dijelaskan pada [ONLINE-DEPLOYMENT.md](ONLINE-DEPLOYMENT.md); tidak ada privilege operasional yang diubah.

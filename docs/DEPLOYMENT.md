@@ -6,7 +6,7 @@
 2. Salin repository ke direktori server. Buka PowerShell pada root proyek.
 3. Jalankan `npm ci`. Lockfile mengunci versi dependency. Jika kebijakan PowerShell menolak npm.ps1, gunakan `npm.cmd` untuk seluruh perintah npm.
 4. Salin `.env.example` ke `.env` hanya jika belum ada, lalu isi kredensial DB yang benar.
-5. Jalankan `npm run db:check`, `npm run db:migrate`, `npm run typecheck`, `npm test`, `npm run test:integration`, `npm run build`, `npm run test:auth-browser`, lalu `npm run test:browser`. Buat Super Admin pertama melalui `npm run admin:bootstrap` pada terminal interaktif, bukan melalui password di argumen/env.
+5. Tinjau/backup target sebelum migration yang telah disetujui, lalu jalankan `npm run db:check`, `npm run db:migrate`, `npm run typecheck`, `npm test` dan `npm run build`. Integration/browser yang memerlukan database harus memakai PostgreSQL testing disposable dan guard sesuai TESTING.md, tidak boleh memakai database operasional. Buat Super Admin pertama melalui `npm run admin:bootstrap` pada terminal interaktif, bukan melalui password di argumen/env.
 6. Set `NODE_ENV=production` di `.env`, jalankan `npm start`.
 7. Buka `http://localhost:3001` dan lakukan Periksa ulang. Semua layanan harus terhubung sebelum menyatakan fondasi selesai.
 
@@ -100,3 +100,10 @@ Tes autentikasi terbaru menjalankan browser otomatis pada server, bukan perangka
 ## Pembaruan testing FASE 1.7
 
 Jangan menjalankan integration/browser dengan koneksi database operasional. Runner membutuhkan TEST_DATABASE_URL, allowlist target, dan privilege testing terpisah. Persiapkan melalui [TESTING.md](TESTING.md); panduan [Windows testing database](WINDOWS-TEST-DATABASE.md) harus ditinjau operator. Deployment aplikasi normal tidak berubah.
+
+
+## Final readiness FASE 9
+
+Untuk deployment HTTPS/online ikuti [ONLINE-DEPLOYMENT.md](ONLINE-DEPLOYMENT.md), contoh Caddy dan online.env di deploy/. TRUST_PROXY_LOOPBACK default false; opt-in true hanya dengan bind loopback, HTTP_LAN_MODE=false dan Secure cookie true. Tidak ada firewall/DNS/PG yang diubah oleh Cloud.
+
+Sebelum penggunaan riil, selesaikan [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md), [BACKUP-RESTORE.md](BACKUP-RESTORE.md) dan briefing empat role pada [OPERATIONS.md](OPERATIONS.md). Hasil Cloud tidak menggantikan Windows/Edge/perangkat/LAN/restore operasional. Belum ada release V1.0 atau izin GO produksi.

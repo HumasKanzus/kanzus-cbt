@@ -145,3 +145,13 @@ Gunakan PostgreSQL disposable/allowlist dan Chromium existing; jangan mengarahka
 - Preview gambar sintetis ditulis di `.cache/verification/<run>/` (di-ignore), tanpa password/token pada screenshot preview yang diserahkan. Tidak memasukkan raw artifacts ke Git.
 
 Hasil dan batas aktual: `docs/PHASE-8-STATUS.md`.
+
+
+## FASE 9 — final readiness
+
+- `npm run test:readiness`: mode gabungan runner180 siswa/lima pengawas selama >=300 detik, token rotation/start race, 40 soal/lima tipe, heartbeat/polling, autosave/retry/stale/reconnect, actual API restart dan10 real connection refusals/replay, expiry worker/submission, grading/manual/re-run/finalize/release, Excel180 dan PostgreSQL backup/restore31 tabel.
+- Tetap gunakan TEST_DATABASE_URL/allowlist testing existing, bukan koneksi operasional. Butuh pg_dump/pg_restore di PATH; Cloud dapat memakai client dalam container testing yang identitas IP-nya cocok dengan allowlist: `READINESS_PG_CONTAINER=kanzus-phase17-tests npm run test:readiness`. Nama container tidak cukup: helper memverifikasi target DB/role/server dan hanya drop/restore schema run tersebut. Native Windows menggunakan client PostgreSQL di PATH tanpa READINESS_PG_CONTAINER; belum diklaim PASS.
+- `npm run test:deployment`: opt-in trust proxy hanya loopback+HTTPS/Secure, default LAN tidak percaya forwarded headers, spoof dari peer tidak tepercaya ditolak.
+- `npm run test:https`: TLS loopback nyata dengan sertifikat sintetis sementara, login/logout Secure/HttpOnly, exact Origin/CSRF dan spoofed forwarding. Client test saja memakai rejectUnauthorized=false untuk self-signed fixture; konfigurasi production tidak boleh menonaktifkan verifikasi TLS.
+- Regresi dependency terdampak: unit/safety, academic/question import, grading/export, token rotation, Engine browser17 dan E2E10. Safety/isolation dijalankan terpisah setelah semua fixtures lain selesai. Tidak menjalankan ulang audit/regresi modul lain tanpa perubahan relevan.
+- Runbook, backup/restore, online deployment dan release gates ada di OPERATIONS.md, BACKUP-RESTORE.md, ONLINE-DEPLOYMENT.md, RELEASE-CHECKLIST.md; hasil aktual PHASE-9-STATUS.md dan advisory DEPENDENCY-ADVISORIES.md.
