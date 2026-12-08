@@ -20,10 +20,10 @@ export async function withCleanup<T>(body: (cleanup: Cleanup) => Promise<T>): Pr
 export function fixtureMigration(sql: string, schema: string) {
   const id = fixtureIdentifier(schema);
   // Inspect identifiers outside SQL strings/comments; only the reviewed source
-  // schema and the two table-qualified column expressions are permitted.
+  // schema and reviewed table-qualified constraint expressions are permitted.
   const identifiers = sql.replace(/'([^']|'')*'/g, "''").replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const match of identifiers.matchAll(/("[A-Za-z_][A-Za-z0-9_]*"|\b[A-Za-z_][A-Za-z0-9_]*)\s*\./g)) {
-    if (!['"public"', '"auth_users"', '"auth_memberships"', '"academic_years"', '"academic_semesters"', '"academic_placements"'].includes(match[1]!)) throw new Error('Unreviewed migration qualification');
+    if (!['"public"', '"auth_users"', '"auth_memberships"', '"academic_years"', '"academic_semesters"', '"academic_placements"', '"bank_questions"', '"question_banks"', '"question_images"'].includes(match[1]!)) throw new Error('Unreviewed migration qualification');
   }
   const result = sql.replaceAll('"public".', `${id}.`);
   if (/\bpublic\s*\./i.test(result)) throw new Error('Unsafe migration qualification');

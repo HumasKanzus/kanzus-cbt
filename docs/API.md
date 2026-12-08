@@ -78,3 +78,32 @@ Seluruh resource berada di `/api/academic/:unitId`. Session/Origin/CSRF dan pemb
 `students` dan `teachers`: GET list; POST mode `create` dengan password awal atau `link` username existing; PUT `/:id` mode `edit`. Reset memakai `/api/accounts/:id/reset-password` existing. GET `summary` khusus pengelola; GET `me` identitas akademik sendiri. Guru hanya dapat membaca data yang ditugaskan, siswa hanya penempatan sendiri.
 
 GET `import/template/students|teachers` mengunduh .xlsx. POST `import/preview` dan `import/confirm` menerima JSON `{kind,year_id,file}` (file base64 .xlsx, maksimum 512 KiB/250 baris). Konfirmasi memvalidasi ulang dan menghasilkan `{count,credentials,message}` sekali untuk pengelola. Response no-store; jangan mencatat credentials. Preview mengembalikan rows/errors bernomor baris. Tidak ada overwrite akun existing.
+
+## FASE 3 — Bank Soal
+
+Base `/api/question-banks/:unitId` (`B` di tabel). Semua endpoint, termasuk gambar/template, memerlukan akun aktif, password sudah diganti, dan unit berwenang. Mutasi menggunakan JSON + Origin + CSRF existing; penghapusan memakai POST agar mengikuti kebijakan mutation existing. Respons API/gambar `Cache-Control: no-store`.
+
+| Method | Path setelah B | Fungsi |
+| --- | --- | --- |
+| GET / POST | kosong | List bank / buat DRAFT |
+| GET / PUT | /:bankId | Detail termasuk soal/kunci / edit metadata, kembali DRAFT |
+| POST | /:bankId/status | `{status: DRAFT\|READY\|ARCHIVED}` |
+| POST | /:bankId/duplicate | `{}`; salinan DRAFT milik actor, termasuk soal/gambar |
+| POST | /:bankId/delete | `{}`; hapus bank beserta soal/gambar dalam transaksi |
+| POST | /:bankId/reorder | `{ids: [UUID semua soal tepat sekali]}` |
+| POST | /:bankId/questions | Tambah soal |
+| PUT | /:bankId/questions/:questionId | Edit soal |
+| POST | /:bankId/questions/:questionId/duplicate | `{}`; ID soal dan opsi baru, kunci dipetakan ulang |
+| POST | /:bankId/questions/:questionId/delete | `{}`; hapus soal/gambar |
+| GET / POST | /:bankId/questions/:questionId/image | Binary privat / `{file: base64 atau null}` untuk upload/ganti/hapus |
+| GET | /:bankId/import/template | Unduh .xlsx dengan lima contoh |
+| POST | /:bankId/import/preview | `{file: base64}` → `{valid, rows:[{row,content}], errors:[{row,message}]}` |
+| POST | /:bankId/import/confirm | File yang sama, divalidasi ulang → `{count}`; append atomik |
+
+Kontrak strict bersama: `packages/shared/src/questions.ts`. Metadata bank: `year_id, semester_id, subject_id, class_id, title, description` (opsional). `owner_id` dibuat server, tidak dapat ditetapkan client. Listing mencakup nama konteks/pembuat, jumlah soal aktif, total bobot aktif dan waktu update; filter/pencarian skala sekolah dilakukan UI.
+
+Payload soal: `type, prompt, direction (auto/ltr/rtl), options:[{id:UUID,text}], correct_ids:UUID[], answers:string[], weight:number, explanation, rubric, status (ACTIVE/ARCHIVED)`. Default bobot 1, opsi/kunci/alternatif kosong, arah auto, status ACTIVE. Validasi lintas tipe menolak field yang tidak relevan. Kunci bukan indeks/huruf opsi. Isi disimpan sebagai JSONB tervalidasi; PostgreSQL menghitung bobot dengan numeric sebelum mengirim angka JSON. Daftar soal memiliki ID, bank_id, position, content, image_id dan timestamp. Tidak ada respons soal untuk siswa.
+
+Kewenangan diperiksa backend untuk setiap resource dan diulang di dalam transaksi saat mutasi. Guru harus pemilik serta mempunyai assignment aktif dengan konteks tepat; metadata akademik dan membership juga aktif. Admin tetap dapat mengelola histori di unit berwenang tanpa membutuhkan assignment guru. ARCHIVED hanya dapat dibaca, diduplikasi atau diubah status; pulihkan ke DRAFT untuk edit/hapus. Tidak ada endpoint delivery ujian atau export soal umum pada fase ini.
+
+Gambar tidak menerima filename/path dari client. API mendekode JPEG/PNG/WebP satu frame (maks. 16 MP dan 2 MiB input), membuang metadata melalui re-encode WebP dan membatasi hasil 2 MiB. Request JSON gambar dibatasi 2.9 MB agar base64 tidak terkena batas default API. MIME hasil `image/webp` dengan nosniff; UUID server diganti saat replace. Seluruh image data termasuk backup database.

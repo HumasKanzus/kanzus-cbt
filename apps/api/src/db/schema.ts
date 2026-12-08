@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, uuid, varchar, timestamp, boolean, text, integer, jsonb, primaryKey, unique, foreignKey, date, uniqueIndex, index, check } from 'drizzle-orm/pg-core';
+import { pgTable, customType, pgEnum, uuid, varchar, timestamp, boolean, text, integer, jsonb, primaryKey, unique, foreignKey, date, uniqueIndex, index, check } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const educationUnits = pgTable('education_units', {
@@ -74,3 +74,15 @@ export const placements = pgTable('academic_placements', {
 export const teachingAssignments = pgTable('academic_assignments', {
   id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),semesterId:uuid('semester_id').notNull(),classId:uuid('class_id').notNull(),subjectId:uuid('subject_id').notNull(),teacherId:uuid('teacher_id').notNull(),active:boolean('active').notNull().default(true),
 },t=>[foreignKey({columns:[t.teacherId,t.unitId],foreignColumns:[memberships.userId,memberships.unitId]}),foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]}),foreignKey({columns:[t.semesterId,t.yearId,t.unitId],foreignColumns:[semesters.id,semesters.yearId,semesters.unitId]}),foreignKey({columns:[t.subjectId,t.unitId],foreignColumns:[subjects.id,subjects.unitId]}),unique('assignment_unique').on(t.teacherId,t.semesterId,t.classId,t.subjectId),index('assignment_teacher').on(t.teacherId,t.unitId)]);
+
+// Question payloads contain validated text, stable option UUIDs and keys; never HTML.
+export const questionBanks = pgTable('question_banks', {
+ id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),semesterId:uuid('semester_id').notNull(),subjectId:uuid('subject_id').notNull(),classId:uuid('class_id').notNull(),ownerId:uuid('owner_id').notNull().references(()=>users.id),
+ title:varchar('title',{length:200}).notNull(),description:text('description').notNull().default(''),status:varchar('status',{length:16}).notNull().default('DRAFT'),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow(),
+},t=>[foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]}),foreignKey({columns:[t.semesterId,t.yearId,t.unitId],foreignColumns:[semesters.id,semesters.yearId,semesters.unitId]}),foreignKey({columns:[t.subjectId,t.unitId],foreignColumns:[subjects.id,subjects.unitId]}),check('question_bank_status',sql`${t.status} in ('DRAFT','READY','ARCHIVED')`),index('question_bank_scope').on(t.unitId,t.ownerId,t.status),index('question_bank_context').on(t.semesterId,t.classId,t.subjectId)]);
+export const bankQuestions = pgTable('bank_questions',{
+ id:uuid('id').defaultRandom().primaryKey(),bankId:uuid('bank_id').notNull().references(()=>questionBanks.id),position:integer('position').notNull(),content:jsonb('content').$type<import('@kanzus/shared').QuestionInput>().notNull(),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow(),
+},t=>[unique('bank_question_position').on(t.bankId,t.position),check('bank_question_position_positive',sql`${t.position}>0`),check('bank_question_weight',sql`jsonb_typeof(${t.content}->'weight')='number' and (${t.content}->>'weight')::numeric>0`)]);
+export const questionImages = pgTable('question_images',{
+ id:uuid('id').defaultRandom().primaryKey(),questionId:uuid('question_id').notNull().references(()=>bankQuestions.id).unique(),data:customType<{data:Buffer}>({dataType:()=> 'bytea'})('data').notNull(),mime:varchar('mime',{length:32}).notNull(),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),
+},t=>[check('question_image_size',sql`octet_length(${t.data})<=2097152`),check('question_image_mime',sql`${t.mime} in ('image/png','image/jpeg','image/webp')`)]);

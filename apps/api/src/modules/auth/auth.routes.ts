@@ -1,3 +1,4 @@
+import { questionRoutes } from '../questions/questions.routes.js';
 import { academicRoutes } from '../academic/academic.routes.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -151,4 +152,5 @@ export async function authRoutes(app: FastifyInstance, service: AuthService) {
     return { entries: await service.repo.logs(ids, query.before ? new Date(query.before) : undefined) };
   });
   await academicRoutes(app, service);
+  await questionRoutes(app, service);
 }

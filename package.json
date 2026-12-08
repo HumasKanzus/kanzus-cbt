@@ -27,7 +27,9 @@
     "test:isolation-db": "tsx --test apps/api/integration/safety.integration.ts",
     "verify:phase17b": "tsx scripts/verify-phase17b.ts",
     "test:academic": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/academic.integration.ts",
-    "test:academic-browser": "tsx apps/api/integration/academic-browser.ts"
+    "test:academic-browser": "tsx apps/api/integration/academic-browser.ts",
+    "test:questions": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/questions.integration.ts",
+    "test:questions-browser": "tsx apps/api/integration/questions-browser.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
