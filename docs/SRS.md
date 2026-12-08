@@ -89,3 +89,7 @@ Acceptance: login/logout dan rotasi/revokasi session, empat role, penolakan lint
 ## FASE 5 — Exam Engine
 
 Implementasi menyediakan satu attempt persisten per peserta/ujian, pengacakan tetap, delivery snapshot privat tanpa kunci, timer PostgreSQL, autosave atomik dengan revision dan mutation UUID, recovery IndexedDB, pelanggaran/lock/unlock, serta submission ber-receipt. Tidak ada grading/nilai pada tahap ini. Detail kontrak, pengujian, dan batas readiness ada di [PHASE-5-STATUS.md](PHASE-5-STATUS.md).
+
+## FASE 6 — Grading, Results, Review dan Excel Export
+
+Penilaian hanya membaca SUBMITTED MANUAL/DEADLINE dari immutable exam snapshots dan persisted responses. Satu result per attempt, satu grade per snapshot, presisi perseribu, exact-match soal objektif, normalisasi isian konservatif, esai manual, revision check, histori perubahan, finalisasi dan release terpisah. HIDDEN tidak dapat dibuka melalui frontend; MANUAL_RELEASE memerlukan finalisasi dan release eksplisit. Reopen mencabut release secara atomik. Rekap memakai participant identity snapshot; absent/cancelled/pending bukan nilai nol final. Export Excel memakai ExcelJS existing dan literal string cells. Grading tidak berada dalam hot path submission/autosave dan tidak mengubah jawaban, snapshot atau receipt. Detail kontrak dan bukti pengujian berada di PHASE-6-STATUS.md.

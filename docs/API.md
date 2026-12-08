@@ -161,3 +161,27 @@ State mengandung `server_now`, `deadline_at`, `status`, `responses`, `accepted_m
 Kontrak internal grading berikutnya dijelaskan di PHASE-5-STATUS; tidak diekspos sebagai API siswa.
 
 Jika deadline terlewati di tengah batch, API dapat merespons 409 `DEADLINE_REACHED`: seluruh batch rollback dan finalisasi DEADLINE di-commit secara terpisah sebelum rejection dikirim. Ambil state authoritative untuk receipt; jangan menganggap perubahan batch tersebut diterima. Finalisasi tidak memerlukan browser tetap terbuka.
+
+## FASE 6 — Grading & Results
+
+Prefix management `/api/grading/:unitId`, session/CSRF/Origin existing dan no-store. Semua management endpoint termasuk export/gambar memeriksa fresh actor, unit, ownership dan assignment seluruh kelas. STUDENT ditolak. Body strict; actor selalu dari session.
+
+| Method | Suffix | Fungsi |
+|---|---|---|
+| GET | `/` | Daftar ujian berwenang dan counts aktual |
+| GET | `/exams/:examId` | Rekap participant snapshot, attempt/result status, statistik finalized |
+| POST | `/exams/:examId/auto` | `{}`; maksimal 25 attempt belum dinilai per call, `{processed,created,more}` |
+| POST | `/exams/:examId/attempts/:attemptId/auto` | `{}`; grading satu attempt, idempotent |
+| GET | `/exams/:examId/results/:id` | Workspace berwenang: snapshot, raw response, kunci, grade dan history |
+| POST | `/exams/:examId/results/:id/questions/:snapshotId` | `expected_revision`, `question_revision`, `points` string desimal, `note`, `reason` |
+| POST | `/exams/:examId/results/:id/finalize` | `expected_revision`; hanya grading lengkap |
+| POST | `/exams/:examId/results/:id/reopen` | Revision + reason minimal 5; cabut release atomik |
+| POST | `/exams/:examId/results/:id/release` | Revision; FINALIZED + MANUAL_RELEASE + PUBLISHED |
+| POST | `/exams/:examId/results/:id/revoke` | Revision + reason minimal 5 |
+| POST | `/exams/:examId/batch/finalize` atau `/batch/release` | `{items:[{id,expected_revision}]}` maksimal 25 unik; per-result transaction, outcome per item |
+| GET | `/exams/:examId/results/:id/images/:snapshotId` | Gambar snapshot private dengan authorization management |
+| GET | `/exams/:examId/export?class_id=...&status=...` | Workbook on-demand, no-store, filename UUID aman, tidak disimpan public |
+
+`GET /api/my-results/:unitId` hanya own participant/session. Score hanya muncul bila exam PUBLISHED, config MANUAL_RELEASE, result FINALIZED dan released. HIDDEN/unreleased/cancelled tidak mengirim field score. Tidak pernah mengirim jawaban/kunci/rubrik/reviewer note. Receipt FASE 5 tidak berubah.
+
+Field internal poin `*_units` integer perseribu, nilai `score_hundredths` integer perseratus (0–10000). Score manual input string dengan maksimal tiga desimal; tidak membulatkan input. HTTP 409 GRADING_CONFLICT meminta reload state server sebelum memilih ulang skor. Automatic rerun tidak menimpa result existing/manual/finalized. Batch per-result dapat partial completion; outcome menunjukkan item gagal, yang committed tetap dapat di-retry secara idempotent.

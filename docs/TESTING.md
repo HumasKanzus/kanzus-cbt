@@ -112,3 +112,13 @@ Artefak tersanitasi di `.cache/verification/<run-id>/`: ringkasan PASS/FAIL dan 
 Finalisasi FASE 5: `ENGINE_BROWSER_LAN=1 npm run test:exam-engine-browser` menjalankan suite Engine yang sama melalui IPv4 non-loopback Cloud. Server fixture bind 0.0.0.0 hanya untuk mode ini, tetap menggunakan koneksi DB terverifikasi; tidak mengubah firewall. Suite memastikan secure context false dan randomUUID tidak tersedia, lalu memverifikasi fallback Web Crypto melalui start/autosave/recovery/violation/submission. Ini bukan tes Windows atau LAN sekolah. Tambahan integrasi deadline mid-batch memaksa query pertama tertunda hingga deadline lalu memeriksa 409, rollback seluruh batch dan committed receipt langsung pada DB sebelum resume.
 
 Jika kebijakan Cloud menolak non-loopback, gunakan `ENGINE_BROWSER_UUID_FALLBACK=1 npm run test:exam-engine-browser` untuk menguji fallback dengan native randomUUID dinonaktifkan. Laporkan HTTP non-loopback NOT VERIFIED secara terpisah.
+
+## FASE 6 — Grading
+
+Gunakan TEST_DATABASE_URL dan allowlist verified disposable existing, tidak ada fallback operasional. Runner FASE 6 memakai fixture sintetis dengan schema milik run dan cleanup existing.
+
+- `npm run test:grading`: grouped real PostgreSQL tests untuk migration FASE 5, eligibility, role/unit/owner/assignment, automatic atomicity/idempotency, manual precision/stale write, finalize/reopen/release races, visibility, identity snapshot, Excel, immutable answers/receipts serta coexistence autosave/expiry.
+- `npm run test:grading-browser`: Chromium teacher workspace, filter, esai/isian, validasi, refresh, finalize/reopen/release/revoke, download Excel, student isolation/empty states dan viewport 390/768/1440.
+- `npm run test:grading-load`: real HTTP management dan active autosave, disposable PostgreSQL, 180 terminal synthetic attempts × 40 snapshots (7200 grades), 24 esai manual, automatic rerun, batch finalization, export dan direct DB assertions. Tidak mengklaim login capacity dari fixture terminal sintetis. API login operator/siswa aktif nyata.
+
+Jalankan unit, typecheck, build, isolation-db (sendiri), seluruh required backend regression dan browser relevan. Engine/auth hot path tidak diubah; pertahankan bukti sustained FASE 5 dan gunakan targeted concurrent grading/autosave, tanpa mengulang benchmark lima menit tanpa kebutuhan. Artefak sanitized di `.cache/verification/<run>/report.json` dan grading-metrics.json; jangan commit dump/trace/cookie/raw answers. Angka final disalin ke PHASE-6-STATUS agar bertahan setelah Cloud.
