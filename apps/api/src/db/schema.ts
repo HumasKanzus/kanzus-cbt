@@ -138,3 +138,8 @@ export const examQuestionGrades=pgTable('exam_question_grades',{
 export const examGradingHistory=pgTable('exam_grading_history',{
  id:uuid('id').defaultRandom().primaryKey(),resultId:uuid('result_id').notNull(),examId:uuid('exam_id').notNull(),snapshotId:uuid('snapshot_id'),actorId:uuid('actor_id').notNull().references(()=>users.id),event:varchar('event',{length:32}).notNull(),previous:jsonb('previous'),next:jsonb('next').notNull(),reason:text('reason').default('').notNull(),createdAt:timestamp('created_at',{withTimezone:true}).defaultNow().notNull(),
 },t=>[foreignKey({columns:[t.resultId,t.examId],foreignColumns:[examResults.id,examResults.examId]}),foreignKey({columns:[t.resultId,t.snapshotId],foreignColumns:[examQuestionGrades.resultId,examQuestionGrades.snapshotId]}),index('grading_history_result').on(t.resultId,t.createdAt)]);
+
+// Independent throttled signal: never update attempt/answer timestamps for a heartbeat.
+export const examActivity=pgTable('exam_activity',{
+ attemptId:uuid('attempt_id').primaryKey().references(()=>examAttempts.id),lastSeenAt:timestamp('last_seen_at',{withTimezone:true}).defaultNow().notNull(),
+});

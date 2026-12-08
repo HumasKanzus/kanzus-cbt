@@ -1,3 +1,4 @@
+import {monitoringRoutes} from '../monitoring/monitoring.routes.js';
 import {gradingRoutes} from '../grading/grading.routes.js';
 import { engineRoutes } from '../engine/engine.routes.js';
 import { examRoutes } from '../exams/exams.routes.js';
@@ -159,4 +160,5 @@ export async function authRoutes(app: FastifyInstance, service: AuthService) {
   await examRoutes(app, service);
   await engineRoutes(app, service);
   await gradingRoutes(app, service);
+  await monitoringRoutes(app, service);
 }

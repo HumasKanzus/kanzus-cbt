@@ -1,3 +1,4 @@
+import {useAttemptHeartbeat} from '@/hooks/use-monitoring';
 import {secureUuid} from '@/lib/secure-uuid';
 import {useEffect,useRef,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
@@ -18,6 +19,7 @@ export function EnginePage(){
  const auth=useAuth(),{unitId='',id=''}=useParams(),userId=auth.state!.user!.id;const path=`/api/engine/${unitId}/attempts/${id}`;
  const [state,setState]=useState<EngineState|null>(null),[queue,setQueue]=useState<AnswerMutation[]>([]),[status,setStatus]=useState('LOADING'),[message,setMessage]=useState(''),[storageWarning,setStorageWarning]=useState(''),[index,setIndex]=useState(0),[remaining,setRemaining]=useState(0),[submitting,setSubmitting]=useState(false),[conflict,setConflict]=useState(false),[discarded,setDiscarded]=useState(0);
  const stateRef=useRef<EngineState|null>(null),pending=useRef<AnswerMutation[]>([]),authoritative=useRef(new Map<string,StudentResponse>()),flight=useRef(false),active=useRef(true),blocked=useRef(false),inFlightIds=useRef(new Set<string>()),scope=useRef<RecoveryScope|null>(null),client=useRef(''),anchor=useRef({at:performance.now(),seconds:0}),nextRetry=useRef(0),failures=useRef(0),csrf=useRef(auth.state!.csrfToken);csrf.current=auth.state!.csrfToken;useUnsaved(queue.length>0);
+ useAttemptHeartbeat(unitId,id,state?.status??null);
  const liveScope=useRef('');liveScope.current=`${unitId}/${id}/${userId}`;const isCurrent=()=>active.current&&liveScope.current===`${unitId}/${id}/${userId}`;
  const updateQueue=(q:AnswerMutation[])=>{pending.current=q;setQueue([...q]);if(scope.current&&client.current)void persistPending(scope.current,client.current,q).catch(()=>setStorageWarning('Penyimpanan lokal gagal. Jawaban pending mungkin hilang jika browser ditutup; tetap di halaman dan pulihkan koneksi.'));};
  const apply=(value:EngineState,full=false)=>{if(!isCurrent())return;anchor.current={at:performance.now(),seconds:Math.max(0,(Date.parse(value.deadline_at)-Date.parse(value.server_now))/1000)};setRemaining(Math.ceil(anchor.current.seconds));if(full)authoritative.current=new Map(value.responses.map(r=>[r.snapshot_id,r]));else for(const r of value.responses)authoritative.current.set(r.snapshot_id,r);
