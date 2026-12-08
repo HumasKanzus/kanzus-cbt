@@ -80,7 +80,23 @@ export class ExamService{
   const context={...await this.context(repo,actor,unit,e),classes:await this.classes(repo,id)};
   await repo.db.execute(sql`update exams set status='PUBLISHED',context=${JSON.stringify(context)}::jsonb,published_at=now(),updated_at=now() where id=${id}`);await this.questions.audit(repo,actor,unit,'EXAM_PUBLISHED',meta);return {success:true,already_published:false};
  });}
- async token(actor:UserRow,unit:string,id:string,meta:RequestMeta){return this.auth.repo.transaction(async repo=>{const e=await this.exam(repo,actor,unit,id);if(!['DRAFT','PUBLISHED'].includes(e.status)||(e.starts_at&&Date.parse(e.starts_at)<=Date.parse(await this.now(repo))))throw invalid('Token hanya dapat digenerate sebelum ujian berlangsung pada DRAFT/PUBLISHED.');if(!await repo.takeAttempt(hashExamToken(`exam-token:${actor.id}:${id}`),10))throw invalid('Batas generate token tercapai. Coba lagi 15 menit.');const token=newExamToken();await repo.db.execute(sql`update exams set token_hash=${hashExamToken(token)},updated_at=now() where id=${id}`);await this.questions.audit(repo,actor,unit,'EXAM_TOKEN_REGENERATED',meta);return {token,message:'Token ditampilkan sekali. Simpan privat; regenerate sebelum jadwal jika lupa.'};});}
+ async token(actor:UserRow,unit:string,id:string,meta:RequestMeta,reason?:string){return this.auth.repo.transaction(async repo=>{
+  await this.questions.actor(repo,actor,unit);
+  // Same first resource as Engine.gate: exam, then identity/participant/attempt.
+  // Rotation waits for starts already holding SHARE; later starts see the new hash.
+  await repo.db.execute(sql`select id from exams where id=${id} and unit_id=${unit} for update`);
+  const e=await this.exam(repo,actor,unit,id),now=Date.parse(await this.now(repo));
+  if(!['DRAFT','PUBLISHED'].includes(e.status)||(e.status==='PUBLISHED'&&e.ends_at&&now>=Date.parse(e.ends_at)))throw invalid('Token hanya dapat diterbitkan untuk draft atau ujian published yang belum berakhir.');
+  const note=reason?.trim()??'';
+  if((e.token_available||e.status==='PUBLISHED')&&(note.length<5||note.length>500))throw invalid('Alasan regenerasi token wajib 5–500 karakter.');
+  if(note.length>500)throw invalid('Alasan maksimal 500 karakter.');
+  if(!await repo.takeAttempt(hashExamToken(`exam-token:${actor.id}:${id}`),10))throw invalid('Batas generate token tercapai. Coba lagi 15 menit.');
+  const token=newExamToken();const changed=await rows(repo,sql`update exams set token_hash=${hashExamToken(token)},updated_at=now() where id=${id} and (status='DRAFT' or (status='PUBLISHED' and ends_at>clock_timestamp())) returning id`);
+  if(!changed.length)throw invalid('Jadwal ujian telah berakhir.');
+  await repo.audit({...meta,actorId:actor.id,unitId:unit,event:'EXAM_TOKEN_REGENERATED',outcome:'SUCCESS',metadata:{exam_id:id,reason:note||'Penerbitan token awal'}});
+  return {token,message:'Token ditampilkan sekali. Token lama tidak berlaku untuk attempt baru; attempt aktif tetap utuh.'};
+ });}
+
  async transition(actor:UserRow,unit:string,id:string,status:'CANCELLED'|'ARCHIVED',meta:RequestMeta){return this.auth.repo.transaction(async repo=>{const e=await this.exam(repo,actor,unit,id);if(e.status==='ARCHIVED')throw invalid('Ujian sudah diarsipkan.');if(status==='CANCELLED'&&e.status!=='PUBLISHED')throw invalid('Pembatalan hanya untuk PUBLISHED.');await repo.db.execute(sql`update exams set status=${status},updated_at=now() where id=${id}`);await this.questions.audit(repo,actor,unit,`EXAM_${status}`,meta);return {success:true};});}
  async duplicate(actor:UserRow,unit:string,id:string,meta:RequestMeta){return this.auth.repo.transaction(async repo=>{const e=await this.exam(repo,actor,unit,id);const user=await this.questions.actor(repo,actor,unit);await this.context(repo,user,unit,e);const next=(await rows<{id:string}>(repo,sql`insert into exams(unit_id,year_id,semester_id,subject_id,owner_id,title,description,instructions,starts_at,ends_at,duration_minutes,config) values(${unit},${e.year_id},${e.semester_id},${e.subject_id},${user.id},${(e.title+' (salinan)').slice(0,200)},${e.description},${e.instructions},${e.starts_at},${e.ends_at},${e.duration_minutes},${JSON.stringify(e.config)}::jsonb) returning id`))[0]!.id;await repo.db.execute(sql`insert into exam_classes select ${next},class_id,year_id,unit_id from exam_classes where exam_id=${id}`);const roster=await this.roster(repo,user,unit,e);for(const p of roster.filter(p=>p.eligible&&e.participant_ids.includes(p.id)))await this.participant(repo,next,p);
   // Re-link only currently valid sources; never silently reuse a published snapshot as a new source.

@@ -1,0 +1,1 @@
+ALTER TABLE "auth_audit_logs" ADD COLUMN "metadata" jsonb DEFAULT '{}'::jsonb NOT NULL;

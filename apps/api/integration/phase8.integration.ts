@@ -1,0 +1,25 @@
+import {createTestDatabase} from './test-database.js';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {engineFixture} from './engine-fixture.js';import {EngineService} from '../src/modules/engine/engine.service.js';import {compareExamToken} from '../src/modules/exams/exams.service.js';import {buildApp} from '../src/app.js';
+test('Phase8 live token rotation authorization concurrency audit and active answer integrity',async()=>{
+ const f=await engineFixture(7,5);try{
+ const engine=new EngineService(f.auth),teacher=f.accounts.teachera!,meta={sourceIp:'127.0.0.1',requestId:randomUUID()},contexts=await Promise.all(f.students.map(u=>f.auth.mint(f.repo,u.id,f.unit)));
+ const active=(await engine.start(contexts[0]!,f.unit,f.exam,f.token)).state!,objective=active.questions.find(q=>q.options.length>0)!;await engine.save(contexts[0]!,f.unit,active.id,[{snapshot_id:objective.id,answer:objective.options[0]!.id,is_doubtful:true,expected_revision:0,mutation_id:randomUUID()}]);
+ const capture=async()=>({attempts:(await f.database.pool.query('select * from exam_attempts order by id')).rows,responses:(await f.database.pool.query('select * from exam_responses order by attempt_id,snapshot_id')).rows,snapshots:(await f.database.pool.query('select * from exam_question_snapshots order by id')).rows});const before=await capture();
+ await assert.rejects(()=>f.es.token(teacher,f.unit,f.exam,meta));for(const actor of [f.students[0]!,f.accounts.adminb!,f.accounts.teachermulti!])await assert.rejects(()=>f.es.token(actor,f.unit,f.exam,meta,'Unauthorized rotation'));
+ const rotated=await f.es.token(teacher,f.unit,f.exam,meta,'Token tersebar di luar ruang SMP');assert.deepEqual(await capture(),before);assert.ok((await engine.start(contexts[1]!,f.unit,f.exam,f.token)).failure);assert.ok((await engine.start(contexts[1]!,f.unit,f.exam,rotated.token)).state);
+ // Existing attempt recovery is idempotent even with the now-invalid old token.
+ assert.equal((await engine.start(contexts[0]!,f.unit,f.exam,f.token)).state!.id,active.id);
+ const results=await Promise.all([f.es.token(teacher,f.unit,f.exam,meta,'Rotasi pengawas pertama'),f.es.token(f.accounts.super!,f.unit,f.exam,meta,'Rotasi pengawas kedua'),engine.start(contexts[2]!,f.unit,f.exam,rotated.token)]);
+ const hash=(await f.database.pool.query('select token_hash from exams where id=$1',[f.exam])).rows[0].token_hash;const tokens=results.slice(0,2) as Array<{token:string}>;assert.equal(tokens.filter(r=>compareExamToken(r.token,hash)).length,1);const latest=tokens.find(r=>compareExamToken(r.token,hash))!.token;
+ assert.ok((await engine.start(contexts[3]!,f.unit,f.exam,rotated.token)).failure);assert.ok((await engine.start(contexts[3]!,f.unit,f.exam,latest)).state);
+ await Promise.all([engine.save(contexts[0]!,f.unit,active.id,[{snapshot_id:objective.id,answer:objective.options[0]!.id,is_doubtful:false,expected_revision:1,mutation_id:randomUUID()}]),f.es.token(teacher,f.unit,f.exam,meta,'Rotasi bersamaan autosave aktif')]);
+ assert.equal((await f.database.pool.query('select deadline_at from exam_attempts where id=$1',[active.id])).rows[0].deadline_at.toISOString(),active.deadline_at);assert.equal((await f.database.pool.query('select revision from exam_responses where attempt_id=$1',[active.id])).rows[0].revision,2);
+ const audit=(await f.database.pool.query("select metadata from auth_audit_logs where event='EXAM_TOKEN_REGENERATED' and metadata->>'exam_id'=$1",[f.exam])).rows;assert.equal(audit.length,5);assert.ok(audit.every(r=>typeof r.metadata.reason==='string'));for(const t of [f.token,rotated.token,latest])assert.equal(JSON.stringify(audit).includes(t),false);
+ // Limit remains 10 successful generations per actor/exam/15min.
+ for(let i=0;i<6;i++)await f.es.token(teacher,f.unit,f.exam,meta,'Pengujian batas regenerasi');await assert.rejects(()=>f.es.token(teacher,f.unit,f.exam,meta,'Melebihi batas regenerasi'));
+ const app=await buildApp(f.env,f.database.check,f.database.db);try{const a=await app.inject({method:'POST',url:`/api/exams/${f.unit}/${f.exam}/token`,headers:{host:'school.test',origin:'http://evil.test'},payload:{reason:'Tidak punya sesi'}});assert.ok([401,403].includes(a.statusCode));}finally{await app.close();}
+ console.log('PASS live rotation: new starts reject old tokens; concurrent rotations/start/save linearize; active answers/deadline retained; audit/reason/authorization/limiter valid');
+ }finally{await f.close();}
+});
+
+test('Phase8 additive audit metadata migration retains historical records',async()=>{const f=await createTestDatabase({beforeMigration:async(name,c)=>{if(name.startsWith('0008_'))await c.query("insert into auth_audit_logs(event,outcome,source_ip,request_id) values('LEGACY_RETAINED','SUCCESS','server','legacy-audit-fixture')");}});try{const row=(await f.database.pool.query("select metadata,event from auth_audit_logs where request_id='legacy-audit-fixture'")).rows[0];assert.equal(row.event,'LEGACY_RETAINED');assert.deepEqual(row.metadata,{});}finally{await f.close();}});

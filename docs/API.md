@@ -121,7 +121,7 @@ Management base `E=/api/exams/:unitId`, session/Origin/CSRF/JSON dan no-store ex
 | POST | /:id/bank-scope | `{bank_id}`; izin reuse bank untuk seluruh kelas target, perlu izin bank + assignment target |
 | POST | /:id/questions | `{question_ids:[UUID]}` urutan unik, replace/sinkronkan pilihan DRAFT secara eksplisit |
 | GET | /:id/review | `{valid,errors:string[]}` validasi publish |
-| POST | /:id/token | `{}`; `{token,message}` sekali, hash tersimpan; maksimal 10/actor/ujian/15 menit |
+| POST | /:id/token | `{reason?: string}`; alasan 5–500 karakter wajib untuk token existing/PUBLISHED; `{token,message}` sekali, hash tersimpan; maksimal 10/actor/ujian/15 menit |
 | POST | /:id/publish | `{}`; transaksi snapshot atomik, idempotent bila sudah PUBLISHED |
 | POST | /:id/cancel | `{}`; PUBLISHED → CANCELLED, snapshot dipertahankan |
 | POST | /:id/archive | `{}`; simpan histori, hide dari jadwal siswa |
@@ -130,7 +130,7 @@ Management base `E=/api/exams/:unitId`, session/Origin/CSRF/JSON dan no-store ex
 
 Kontrak bersama: `packages/shared/src/exams.ts`. Metadata/input strict: `year_id,semester_id,subject_id,title,description,instructions,class_ids,participant_ids,starts_at,ends_at,duration_minutes,config`. Timestamp input wajib ISO dengan offset; response dinormalkan UTC ISO. Draft boleh jadwal null dan roster/soal kosong untuk dilanjutkan. Simpan draft menolak jadwal/durasi yang bertentangan bila keduanya diisi; publish juga menolak jadwal berakhir berdasarkan clock PostgreSQL.
 
-Config: `shuffleQuestions,shuffleOptions,tokenRequired,scoreVisibility,violationPolicy,violationLimit`, default sesuai SRS. Token tidak diterima sebagai metadata input, tidak dikembalikan oleh detail/list/review. Token regenerate hanya DRAFT/PUBLISHED sebelum starts_at dan tidak mengubah core config. Helper compare hash timing-safe tersedia internal untuk FASE 5, belum ada endpoint percobaan token siswa.
+Config: `shuffleQuestions,shuffleOptions,tokenRequired,scoreVisibility,violationPolicy,violationLimit`, default sesuai SRS. Token tidak diterima sebagai metadata input, tidak dikembalikan oleh detail/list/review. Token regenerate tersedia untuk DRAFT/PUBLISHED yang belum berakhir, termasuk selama ujian berlangsung. Alasan wajib saat mengganti token existing atau pada PUBLISHED, dicatat bersama exam ID di audit metadata. Lock exam UPDATE diserialisasikan dengan Engine exam SHARE: start yang mendahului rotasi dapat selesai memakai token lama, start setelah commit wajib token baru. Attempt existing tidak memerlukan token ulang. Core config, jawaban, deadline, snapshot dan receipt tidak diubah. Plaintext token hanya respons no-store, tidak ditulis pada audit/log.
 
 Detail manajemen mengembalikan `{exam,classes,participants,questions,warnings}`. DRAFT menampilkan sumber live berwenang dan peringatan bila isi/image/konteks sumber berbeda dari versi pilihan. Publish menolak perubahan tersebut sampai POST questions eksplisit. Published detail memakai snapshot rahasia operator, bukan sumber; jangan memakai respons ini untuk delivery peserta. Bank reuse scope tambahan tidak mengubah izin baca bank/ownership; guru tetap perlu ownership dan assignment bank asli serta seluruh kelas ujian.
 
@@ -201,3 +201,10 @@ Semua response no-store. Management hanya SUPER_ADMIN, ADMIN_UNIT scope unit, at
 Unlock tetap memakai POST `/api/engine/:unitId/exams/:examId/attempts/:id/unlock` existing dengan reason minimal lima. Tidak ada endpoint monitoring untuk mengubah jawaban/deadline/grade/attempt atau membuka submission terminal.
 
 Primary status NOT_STARTED/IN_PROGRESS/LOCKED/SUBMITTED/CANCELLED. Belum start sesudah akhir jadwal ditampilkan Belum mengikuti, bukan skor nol. `pending_finalization` menandai active/locked expired atau lifecycle exam non-PUBLISHED sebelum worker committed; response tetap status persisted. `late_activity` subset, bukan tambahan total. Progress menghitung non-null JSON, bukan string kosong atau array kosong; whitespace-only tetap terisi sesuai Engine. Activity RECENT/LATE/NONE/NOT_APPLICABLE, threshold 90 detik, bukan ONLINE/OFFLINE absolut.
+
+
+## FASE 8 — Operasional & workspace
+
+Tidak ada endpoint grading/Engine baru. POST token di atas diperluas tanpa mengubah limiter token siswa. GET `/api/audit` menyertakan `metadata` (default `{}` untuk histori), dengan `exam_id` dan `reason` pada event `EXAM_TOKEN_REGENERATED`; plaintext token/hash tidak disertakan.
+
+Global unit switcher memakai POST `/api/auth/select-unit` existing dengan CSRF/Origin/session. Workspace reset setelah scope account/session/unit berubah; pending requests di-abort dan hasil lama tidak diterima. Penolakan monitoring 401/403 tetap fail-closed, sedangkan 5xx/network memakai stale warning. Route lazily loaded tanpa perubahan authorization backend.
