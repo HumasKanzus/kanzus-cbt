@@ -122,3 +122,13 @@ Gunakan TEST_DATABASE_URL dan allowlist verified disposable existing, tidak ada 
 - `npm run test:grading-load`: real HTTP management dan active autosave, disposable PostgreSQL, 180 terminal synthetic attempts × 40 snapshots (7200 grades), 24 esai manual, automatic rerun, batch finalization, export dan direct DB assertions. Tidak mengklaim login capacity dari fixture terminal sintetis. API login operator/siswa aktif nyata.
 
 Jalankan unit, typecheck, build, isolation-db (sendiri), seluruh required backend regression dan browser relevan. Engine/auth hot path tidak diubah; pertahankan bukti sustained FASE 5 dan gunakan targeted concurrent grading/autosave, tanpa mengulang benchmark lima menit tanpa kebutuhan. Artefak sanitized di `.cache/verification/<run>/report.json` dan grading-metrics.json; jangan commit dump/trace/cookie/raw answers. Angka final disalin ke PHASE-6-STATUS agar bertahan setelah Cloud.
+
+## FASE 7 — Monitoring
+
+`test:monitoring` real PostgreSQL integration: authorization/unit/ownership/assignment, migration FASE 6, set-based progress, SQL NULL/clear semantics, consistent counts, heartbeat throttling/identity/server time, stale signals without violations, pending expiry read-only, existing concurrent unlock, history cursor, export safety dan terminal integrity.
+
+`test:monitoring-browser` Chromium: loading/empty, selection/filter, counts, actual polling/submission, delayed poll no overlap, hidden pause, stale/recovery, scope switch/late response, actual unlock/history, student heartbeat and error, export, role guard dan viewport 390/768/1440.
+
+`test:monitoring-load` menjalankan combined Engine workload minimal 300 detik: 180 akun/session/start, 40 soal/lima tipe/empat gambar, autosave burst+sustained+jitter/retry/stale probes, heartbeat semua siswa sekitar25 detik, lima pengawas polling sekitar10 detik, history/unlock, actual API restart, worker expiry, concurrent submission dan direct integrity. Ini sekaligus mengulang sustained Engine benchmark dengan activity baru; durasi tidak diturunkan ke60 detik untuk menghindari gap verifikasi heartbeat. Benchmark Cloud real HTTP/PostgreSQL bukan Windows/LAN.
+
+Gunakan guard/allowlist disposable existing. Jangan mengedit source saat runner fingerprint existing aktif. Jalankan isolation-db sendiri setelah fixtures lain selesai. Report tersanitasi di `.cache/verification/<run>/report.json` dan monitoring-metrics.json; ringkasan durable pada PHASE-7-STATUS. Tidak ada dump/trace/cookie/answer yang perlu di-commit.

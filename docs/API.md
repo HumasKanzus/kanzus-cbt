@@ -185,3 +185,19 @@ Prefix management `/api/grading/:unitId`, session/CSRF/Origin existing dan no-st
 `GET /api/my-results/:unitId` hanya own participant/session. Score hanya muncul bila exam PUBLISHED, config MANUAL_RELEASE, result FINALIZED dan released. HIDDEN/unreleased/cancelled tidak mengirim field score. Tidak pernah mengirim jawaban/kunci/rubrik/reviewer note. Receipt FASE 5 tidak berubah.
 
 Field internal poin `*_units` integer perseribu, nilai `score_hundredths` integer perseratus (0–10000). Score manual input string dengan maksimal tiga desimal; tidak membulatkan input. HTTP 409 GRADING_CONFLICT meminta reload state server sebelum memilih ulang skor. Automatic rerun tidak menimpa result existing/manual/finalized. Batch per-result dapat partial completion; outcome menunjukkan item gagal, yang committed tetap dapat di-retry secara idempotent.
+
+## FASE 7 — Monitoring
+
+Semua response no-store. Management hanya SUPER_ADMIN, ADMIN_UNIT scope unit, atau TEACHER owner dengan assignment aktif seluruh kelas target. STUDENT ditolak. Identitas nama/NIS/kelas dari participant snapshot.
+
+| Method | Path | Kontrak |
+|---|---|---|
+| GET | `/api/monitoring/:unitId` | `{server_now,items}` authorized exam list dan primary counts |
+| GET | `/api/monitoring/:unitId/exams/:examId` | Satu snapshot consistent participant/status/progress/activity/grading-status; tanpa raw answers/keys/nilai |
+| GET | `/api/monitoring/:unitId/exams/:examId/participants/:userId` | Histori maksimal 100 event; cursor `before` timestamp mikrodetik + `before_id` UUID bersama; `next_cursor` jika ada |
+| GET | `/api/monitoring/:unitId/exams/:examId/export` | Excel keikutsertaan on-demand, literal identity text, no-store, filename UUID |
+| POST | `/api/monitoring/:unitId/attempts/:id/heartbeat` | Strict `{}`, session student pemilik, CSRF/Origin. `{accepted,status,server_now,last_seen_at}`; tidak memfinalisasi expiry |
+
+Unlock tetap memakai POST `/api/engine/:unitId/exams/:examId/attempts/:id/unlock` existing dengan reason minimal lima. Tidak ada endpoint monitoring untuk mengubah jawaban/deadline/grade/attempt atau membuka submission terminal.
+
+Primary status NOT_STARTED/IN_PROGRESS/LOCKED/SUBMITTED/CANCELLED. Belum start sesudah akhir jadwal ditampilkan Belum mengikuti, bukan skor nol. `pending_finalization` menandai active/locked expired atau lifecycle exam non-PUBLISHED sebelum worker committed; response tetap status persisted. `late_activity` subset, bukan tambahan total. Progress menghitung non-null JSON, bukan string kosong atau array kosong; whitespace-only tetap terisi sesuai Engine. Activity RECENT/LATE/NONE/NOT_APPLICABLE, threshold 90 detik, bukan ONLINE/OFFLINE absolut.
