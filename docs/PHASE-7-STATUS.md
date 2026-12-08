@@ -159,3 +159,22 @@ Finalisasi hanya memperbarui dokumentasi. Suite dan benchmark tidak diulang; sou
 - Warning chunk >500 kB tetap non-blocker karena production build berhasil. Evaluasi lazy loading/code splitting pada FASE 8 tanpa mengubah stack atau authorization.
 
 Tidak ada implementasi FASE 8 dalam finalisasi ini. Windows, Microsoft Edge aktual dan physical LAN tetap NOT RUN; tidak ada blocker critical untuk integrasi Cloud.
+
+
+## Security hotfix PR #8 — authorization denial
+
+GitHub review menemukan bahwa HTTP 401/403 sebelumnya memakai generic stale-data handling; participant detail/history juga disimpan terpisah dari polling. Hotfix membersihkan record/list/snapshot, selected participant, detail/history dan pesan tindakan pada denial. Polling dihentikan, seluruh request monitoring terkait dibatalkan, serta generation guard menolak respons yang terlambat, termasuk setelah parsing body. HTTP 401 juga refresh auth; session tidak sah diarahkan oleh AuthGate existing ke login.
+
+Satu boundary berlaku untuk list, snapshot, participant detail, history pagination, export dan existing unlock. Boundary mencakup account ID, session CSRF identity, unit dan exam. Logout langsung menginvalidasi boundary, bukan menunggu server selesai. Data scope lama tidak dirender; tombol export/unlock tidak tersedia setelah denial. Pemulihan memerlukan request monitoring baru yang berhasil diotorisasi; successful auth refresh saja tidak memulihkan cached participant data.
+
+Network failure, timeout dan 5xx tetap mempertahankan data sah terakhir dengan stale warning dan bounded retry existing. Setelah denial, kegagalan retry tidak dapat mengembalikan record yang sudah dihapus. Pemulihan akses tidak mereset polling effect atau menghapus snapshot baru yang valid.
+
+Verifikasi aktual Cloud Linux/Chromium:
+
+- Monitoring browser **25/25 PASS**: 17 checks existing + 8 security groups. Mencakup 403 setelah load, detail terbuka/tertunda, semua management request/action, polling berhenti, failed recovery, successful recovery, actual membership revocation, 401 dengan auth refresh sah maupun session invalid/login redirect, logout/account yang berbeda pada unit/exam sama, serta unit/exam scope changes. Existing 503 stale-data assertion tetap PASS. Nol uncaught JavaScript error.
+- Monitoring integration **13/13 groups PASS** (14 Node tests termasuk parent). Revocation assertions diperkuat: membership nonaktif menghasilkan 403 pada list/snapshot/detail/pagination/export/unlock; membership dipulihkan memungkinkan request baru berhasil.
+- Typecheck, production build dan git diff --check **PASS**. Warning chunk tetap pekerjaan optimasi FASE 8.
+- Fixture cleanup: **0 schema fixture tersisa** pada PostgreSQL disposable terverifikasi.
+- Backend runtime, schema, migration, lockfile dan heartbeat tetap identik dengan reviewed HEAD. Benchmark 180 peserta tidak diulang; tidak ada perubahan hot path.
+
+Artefak lokal yang di-ignore: `.cache/verification/2026-12-08T11-39-56-990Z-dbc52b1251fc1607/report.json` (browser) dan `.cache/verification/2026-12-08T11-37-41-647Z-b843bb2abab9fbea/report.json` (integration), keduanya PASS/sourceStable true. Ringkasan sanitized ini dipertahankan di Git tanpa raw artifacts atau credential. Verdict setelah security regression: **READY TO MERGE**, tanpa merge, migration operasional atau FASE 8. Windows/Edge aktual/physical LAN tetap NOT RUN.
