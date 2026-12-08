@@ -1,3 +1,4 @@
+import { examRoutes } from '../exams/exams.routes.js';
 import { questionRoutes } from '../questions/questions.routes.js';
 import { academicRoutes } from '../academic/academic.routes.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -153,4 +154,5 @@ export async function authRoutes(app: FastifyInstance, service: AuthService) {
   });
   await academicRoutes(app, service);
   await questionRoutes(app, service);
+  await examRoutes(app, service);
 }

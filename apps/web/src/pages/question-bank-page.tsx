@@ -9,7 +9,7 @@ type Refs=Record<string,Array<{id:string;name?:unknown;year_id?:unknown}>>;
 const labels:Record<string,string>={MULTIPLE_CHOICE:'Pilihan ganda',MULTIPLE_RESPONSE:'Pilihan ganda kompleks',TRUE_FALSE:'Benar / Salah',SHORT_ANSWER:'Isian singkat',ESSAY:'Esai'};
 const bankFields=(b:Bank):BankInput=>({year_id:b.year_id,semester_id:b.semester_id,subject_id:b.subject_id,class_id:b.class_id,title:b.title,description:b.description});
 const emptyQuestion=(type:QuestionInput['type']='MULTIPLE_CHOICE'):QuestionInput=>({type,prompt:'',weight:1,direction:'auto',options:['MULTIPLE_CHOICE','MULTIPLE_RESPONSE','TRUE_FALSE'].includes(type)?(type==='TRUE_FALSE'?['Benar','Salah']:['','','','']).map(text=>({id:crypto.randomUUID(),text})):[],correct_ids:[],answers:type==='SHORT_ANSWER'?['']:[],explanation:'',rubric:'',status:'ACTIVE'});
-function useUnsaved(dirty:boolean){
+export function useUnsaved(dirty:boolean){
  const blocker=useBlocker(dirty);
  useEffect(()=>{if(blocker.state==='blocked'){if(window.confirm('Perubahan belum tersimpan. Tinggalkan halaman?'))blocker.proceed();else blocker.reset();}},[blocker]);
  useEffect(()=>{const confirmSignout=(e:Event)=>{if(dirty&&!window.confirm('Perubahan belum tersimpan. Keluar dan buang perubahan?'))e.preventDefault();};window.addEventListener('kanzus:before-signout',confirmSignout);return()=>window.removeEventListener('kanzus:before-signout',confirmSignout);},[dirty]);

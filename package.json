@@ -29,7 +29,9 @@
     "test:academic": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/academic.integration.ts",
     "test:academic-browser": "tsx apps/api/integration/academic-browser.ts",
     "test:questions": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/questions.integration.ts",
-    "test:questions-browser": "tsx apps/api/integration/questions-browser.ts"
+    "test:questions-browser": "tsx apps/api/integration/questions-browser.ts",
+    "test:exams": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/exams.integration.ts",
+    "test:exams-browser": "tsx apps/api/integration/exams-browser.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

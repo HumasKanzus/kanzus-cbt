@@ -1,0 +1,20 @@
+import type {FastifyInstance} from 'fastify';
+import {z} from 'zod';
+import {examSelection} from '@kanzus/shared';
+import type {AuthService} from '../auth/auth.service.js';
+import {ExamService} from './exams.service.js';
+const scope=z.object({unitId:z.uuid()});const params=scope.extend({id:z.uuid()});
+export async function examRoutes(app:FastifyInstance,auth:AuthService){const service=new ExamService(auth);const base='/api/exams/:unitId';const actor=(r:Parameters<AuthService['requireUser']>[0])=>auth.requireUser(r);const meta=(r:{ip:string;id:string})=>({sourceIp:r.ip,requestId:r.id});
+ app.get('/api/my-exams/:unitId',async r=>service.student(actor(r.authContext),scope.parse(r.params).unitId));
+ app.get(base,async r=>service.list(actor(r.authContext),scope.parse(r.params).unitId));
+ app.post(base,async(r,reply)=>reply.code(201).send(await service.save(actor(r.authContext),scope.parse(r.params).unitId,r.body,meta(r))));
+ app.get(`${base}/:id`,async r=>{const p=params.parse(r.params);return service.detail(actor(r.authContext),p.unitId,p.id);});
+ app.put(`${base}/:id`,async r=>{const p=params.parse(r.params);return service.save(actor(r.authContext),p.unitId,r.body,meta(r),p.id);});
+ app.get(`${base}/:id/roster`,async r=>{const p=params.parse(r.params);const e=await service.exam(auth.repo,actor(r.authContext),p.unitId,p.id);return {items:await service.roster(auth.repo,actor(r.authContext),p.unitId,e)};});
+ app.get(`${base}/:id/banks`,async r=>{const p=params.parse(r.params);return service.banks(actor(r.authContext),p.unitId,p.id);});
+ app.post(`${base}/:id/bank-scope`,async r=>{const p=params.parse(r.params);return service.grant(actor(r.authContext),p.unitId,p.id,z.strictObject({bank_id:z.uuid()}).parse(r.body).bank_id,meta(r));});
+ app.post(`${base}/:id/questions`,async r=>{const p=params.parse(r.params);return service.select(actor(r.authContext),p.unitId,p.id,examSelection.parse(r.body).question_ids,meta(r));});
+ app.get(`${base}/:id/review`,async r=>{const p=params.parse(r.params);return service.review(actor(r.authContext),p.unitId,p.id);});
+ for(const action of ['publish','token','duplicate','cancel','archive'] as const)app.post(`${base}/:id/${action}`,async r=>{z.strictObject({}).parse(r.body);const p=params.parse(r.params);const u=actor(r.authContext);return action==='publish'?service.publish(u,p.unitId,p.id,meta(r)):action==='token'?service.token(u,p.unitId,p.id,meta(r)):action==='duplicate'?service.duplicate(u,p.unitId,p.id,meta(r)):service.transition(u,p.unitId,p.id,action==='cancel'?'CANCELLED':'ARCHIVED',meta(r));});
+ app.get(`${base}/:id/images/:snapshotId`,async(r,reply)=>{const p=params.extend({snapshotId:z.uuid()}).parse(r.params);const image=await service.image(actor(r.authContext),p.unitId,p.id,p.snapshotId);return reply.type(image.mime).header('X-Content-Type-Options','nosniff').send(image.data);});
+}
