@@ -16,7 +16,7 @@ export async function buildApp(env: Environment, checkDatabase: () => Promise<vo
     level: env.LOG_LEVEL,
     redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
     serializers: { req: (request: FastifyRequest) => ({ method: request.method, url: request.url.split('?')[0] ?? '/', hostname: request.hostname, remoteAddress: request.ip }) },
-  }, bodyLimit: 1048576, requestTimeout: 10000, trustProxy: false });
+  }, bodyLimit: 1048576, requestTimeout: 10000, trustProxy: env.TRUST_PROXY_LOOPBACK ? ['127.0.0.1', '::1'] : false });
   registerErrors(app);
   // Explicit opt-in for the HTTP-only LAN phase; HTTPS headers remain the default.
   await app.register(helmet, env.HTTP_LAN_MODE ? {

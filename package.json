@@ -42,7 +42,10 @@
     "test:monitoring-browser": "tsx apps/api/integration/monitoring-browser.ts",
     "test:monitoring-load": "tsx apps/api/integration/monitoring-load.ts",
     "test:phase8": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/phase8.integration.ts",
-    "test:phase8-browser": "tsx apps/api/integration/phase8-browser.ts"
+    "test:phase8-browser": "tsx apps/api/integration/phase8-browser.ts",
+    "test:readiness": "tsx apps/api/integration/readiness-load.ts",
+    "test:deployment": "tsx --test apps/api/test/deployment.test.ts",
+    "test:https": "tsx --test apps/api/integration/https.integration.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
@@ -54,6 +57,10 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
+    },
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
     }
   }
 }

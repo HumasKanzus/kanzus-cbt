@@ -107,3 +107,8 @@ Pengawasan berwenang menyediakan satu baris per participant snapshot, status uta
 - Sistem visual modern academic navy/white, grouped sidebar berikon, login, empat dashboard sesuai role, statistik aktual dan setup checklist, akademik, bank soal, wizard ujian, workspace siswa, monitoring dan grading; label fase pembangunan dihapus dari produk.
 - Responsive 390/768/1440, accessible labels/focus/skip link/keyboard/reduced motion, modeless monitoring dialog Escape/return focus. Route/module lazy loading dan vendor splitting tanpa dependency baru.
 - Acceptance: token rotation concurrency/start/autosave, audit/reason/rate limit, unit isolation dan pending response, alur sintetis SMP sampai grading/release/export Excel, regresi UI relevan, migration aditif, safety/isolation, typecheck/build/diff check. Benchmark Engine hanya diulang bila hot path berubah. Windows/Edge/LAN aktual tetap memerlukan pengujian lokal.
+
+
+## Kebutuhan FASE 9 — Final Exam Readiness
+
+Satu acceptance gabungan180 siswa/lima pengawas: autosave durable/retry/reconnect, server authoritative deadline, token rotation saat aktif, submission idempotent, grading tepat/manual/re-run/finalization/release/export. API restart dan network failure tidak mengubah jawaban acknowledged atau deadline; pending browser hanya sah setelah server menerima sebelum deadline. Backup/restore PostgreSQL harus dibuktikan pada target disposable dan direncanakan untuk full DB validation lokal. Dependency runtime relevan diperbaiki tanpa perubahan stack/API. HTTPS proxy, firewall, PostgreSQL isolation/role, runbook empat role dan GO/NO-GO dipersiapkan, bukan diterapkan pada operasional oleh Cloud. Tidak ada fitur MVP baru, migration baru atau release V1.0 sebelum review.
