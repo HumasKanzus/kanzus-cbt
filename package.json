@@ -31,7 +31,10 @@
     "test:questions": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/questions.integration.ts",
     "test:questions-browser": "tsx apps/api/integration/questions-browser.ts",
     "test:exams": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/exams.integration.ts",
-    "test:exams-browser": "tsx apps/api/integration/exams-browser.ts"
+    "test:exams-browser": "tsx apps/api/integration/exams-browser.ts",
+    "test:exam-engine": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/engine.integration.ts",
+    "test:exam-engine-browser": "tsx apps/api/integration/engine-browser.ts",
+    "test:exam-engine-load": "tsx apps/api/integration/engine-load.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

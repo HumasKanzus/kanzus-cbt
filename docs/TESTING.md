@@ -96,3 +96,19 @@ Tambahan perintah: `npm run test:exams` (PostgreSQL) dan `npm run test:exams-bro
 Integrasi mencakup upgrade dari FASE 3, role/unit/ownership/assignment, roster eligibility, multi-class reuse scope eksplisit, READY/ACTIVE source, source change/re-sync, schedule/conflict, token tanpa plaintext persistence, rollback publish dengan trigger fixture sesudah snapshot INSERT, concurrent publish, snapshot tetap utuh sesudah sumber/gambar/bank diubah/dihapus, perpindahan placement, student projection, duplikasi dan lifecycle. Browser memakai timezone America/New_York untuk membuktikan input/tampilan WIB independen timezone perangkat; operator create → peserta → soal → jadwal → token → review → publish → duplicate/cancel/archive, lalu dashboard siswa tanpa data rahasia. Tidak ada trace/HAR/screenshot/token/password pada artefak.
 
 Fixture memakai migration 0000–0004 dengan target safety guard yang sama. Allowlist ekspresi constraint hanya menambah tabel exams; tidak mengubah guard URL/privilege/koneksi. Tes tidak menjalankan migration operasional. Ringkasan tahan lama: PHASE-4-STATUS.md; report lokal .cache/verification tetap diabaikan Git.
+
+## FASE 5 — Exam Engine
+
+Gunakan konfigurasi testing disposable dan allowlist existing (lihat WINDOWS-TEST-DATABASE); jangan arahkan runner ke DATABASE_URL operasional. Runner memverifikasi koneksi, membuat schema run unik, menjalankan migration/seed sintetis dan membersihkannya pada success/failure. Tidak ada bypass guard.
+
+- `npm run test:exam-engine`: PostgreSQL integration, termasuk upgrade legacy FASE 4, concurrency, deadline setelah lock, atomic failure, dedup lintas service restart, eligibility/cancellation, expiry dan no-global-lock hot path.
+- `npm run test:exam-engine-browser`: Chromium, 17 kelompok termasuk lima input, viewport, IndexedDB offline/reload, pergantian akun, response loss, dua tab stale, lock/unlock dan receipt.
+- `npm run test:exam-engine-load`: real HTTP + PostgreSQL, 180 akun berbeda, 40 soal/lima tipe/empat gambar sintetis, login burst concurrency 12, 180 start, autosave burst dan sustained jitter >=300 detik, API process restart, resume, expiry worker dan 180 terminal receipts. `ENGINE_LOAD_SECONDS` boleh 300–900, tidak boleh lebih singkat untuk klaim kapasitas.
+
+Jalankan `npm test`, typecheck, build, historical integration/browser suites, dan isolation-db. Jalankan isolation-db sendiri setelah runner fixture lain selesai, karena memeriksa seluruh schema tersisa. Jangan mengedit source ketika runner yang memverifikasi source sedang berjalan.
+
+Artefak tersanitasi di `.cache/verification/<run-id>/`: ringkasan PASS/FAIL dan `load-metrics.json` (latency per kelas request, counts, resource sampling dan integrity). Jangan commit raw browser traces, cookie, token, password atau pending jawaban. Simpan angka hasil dan ringkasan prosedur di PHASE-5-STATUS agar bukti penting tetap tersedia setelah Cloud berakhir. Cloud loopback bukan pengujian Windows/LAN/perangkat fisik.
+
+Finalisasi FASE 5: `ENGINE_BROWSER_LAN=1 npm run test:exam-engine-browser` menjalankan suite Engine yang sama melalui IPv4 non-loopback Cloud. Server fixture bind 0.0.0.0 hanya untuk mode ini, tetap menggunakan koneksi DB terverifikasi; tidak mengubah firewall. Suite memastikan secure context false dan randomUUID tidak tersedia, lalu memverifikasi fallback Web Crypto melalui start/autosave/recovery/violation/submission. Ini bukan tes Windows atau LAN sekolah. Tambahan integrasi deadline mid-batch memaksa query pertama tertunda hingga deadline lalu memeriksa 409, rollback seluruh batch dan committed receipt langsung pada DB sebelum resume.
+
+Jika kebijakan Cloud menolak non-loopback, gunakan `ENGINE_BROWSER_UUID_FALLBACK=1 npm run test:exam-engine-browser` untuk menguji fallback dengan native randomUUID dinonaktifkan. Laporkan HTTP non-loopback NOT VERIFIED secara terpisah.

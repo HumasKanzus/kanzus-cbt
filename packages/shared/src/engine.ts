@@ -1,0 +1,14 @@
+import {z} from 'zod';
+export const engineValue=z.union([z.string().max(20000),z.array(z.uuid()).max(6),z.null()]);
+export const answerMutation=z.strictObject({snapshot_id:z.uuid(),answer:engineValue,is_doubtful:z.boolean(),expected_revision:z.number().int().min(0),mutation_id:z.uuid()});
+export const saveBatch=z.strictObject({changes:z.array(answerMutation).max(20)}).refine(x=>new Set(x.changes.map(c=>c.snapshot_id)).size===x.changes.length&&new Set(x.changes.map(c=>c.mutation_id)).size===x.changes.length,'Satu perubahan per soal/mutation ID dalam batch.');
+export type AnswerMutation=z.infer<typeof answerMutation>;
+export const attemptStatus=z.enum(['IN_PROGRESS','LOCKED','SUBMITTED','CANCELLED']);
+export const responseSchema=z.object({snapshot_id:z.uuid(),answer:engineValue,is_doubtful:z.boolean(),revision:z.number().int(),updated_at:z.string()});
+export const receiptSchema=z.object({id:z.uuid(),status:attemptStatus,reason:z.enum(['MANUAL','DEADLINE','CANCELLED']),submitted_at:z.string(),answered:z.number(),unanswered:z.number(),total:z.number(),student_name:z.string(),exam_title:z.string()});
+export const engineQuestion=z.object({id:z.uuid(),position:z.number(),type:z.enum(['MULTIPLE_CHOICE','MULTIPLE_RESPONSE','TRUE_FALSE','SHORT_ANSWER','ESSAY']),prompt:z.string(),direction:z.enum(['auto','ltr','rtl']),options:z.array(z.object({id:z.uuid(),text:z.string()})),weight:z.number(),has_image:z.boolean()});
+export const engineState=z.object({id:z.uuid(),exam_id:z.uuid(),unit_id:z.uuid(),user_id:z.uuid(),title:z.string(),status:attemptStatus,started_at:z.string(),deadline_at:z.string(),server_now:z.string(),violation_count:z.number(),cycle_count:z.number(),violation_policy:z.enum(['DISABLED','WARN_ONLY','LOCK_AFTER_LIMIT']),violation_limit:z.number(),questions:z.array(engineQuestion).default([]),responses:z.array(responseSchema).default([]),accepted_mutation_ids:z.array(z.uuid()).default([]),receipt:receiptSchema.nullable()});
+export const lobbySchema=z.object({items:z.array(z.object({id:z.uuid(),title:z.string(),subject_name:z.string(),class_name:z.string(),starts_at:z.string(),ends_at:z.string(),duration_minutes:z.number(),question_count:z.number(),instructions:z.string(),token_required:z.boolean(),server_now:z.string(),attempt_id:z.uuid().nullable(),attempt_status:attemptStatus.nullable(),can_start:z.boolean()}))});
+export type EngineState=z.infer<typeof engineState>;
+export type StudentResponse=z.infer<typeof responseSchema>;
+export const hasResponse=(value:unknown)=>value!==null&&value!==''&&(!Array.isArray(value)||value.length>0);

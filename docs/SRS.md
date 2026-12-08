@@ -85,3 +85,7 @@ Acceptance: login/logout dan rotasi/revokasi session, empat role, penolakan lint
 - Publish atomik dan idempotent: soal/opsi/stable IDs/kunci/alternatif/bobot/arah/rubrik/pembahasan/urutan, binary gambar/MIME independen, konfigurasi, konteks dan peserta tersimpan sebelum status PUBLISHED. Tidak ada FK snapshot ke soal/bank/gambar sumber. Perubahan atau penghapusan sumber tidak merusak paket. Kegagalan tahap mana pun rollback seluruh publikasi; request publish ganda tidak menggandakan snapshot.
 - Sesudah publish, isi/config inti/jadwal/peserta tidak dapat diedit. Koreksi dengan cancel + duplicate DRAFT; token boleh diganti sebelum mulai. Duplikasi mengulang eligibility dan relink sumber valid, melaporkan sumber yang dilewati; token tidak disalin.
 - Migration 0004 aditif, migration 0000–0003 utuh. FASE 4 tidak membuat attempt, answer, timer, autosave, submission, pengacakan peserta atau grading. Windows/Edge/LAN dan load test ~180 peserta dilakukan terpisah; limiter IP/session/hash existing tidak dinaikkan tanpa bukti beban.
+
+## FASE 5 — Exam Engine
+
+Implementasi menyediakan satu attempt persisten per peserta/ujian, pengacakan tetap, delivery snapshot privat tanpa kunci, timer PostgreSQL, autosave atomik dengan revision dan mutation UUID, recovery IndexedDB, pelanggaran/lock/unlock, serta submission ber-receipt. Tidak ada grading/nilai pada tahap ini. Detail kontrak, pengujian, dan batas readiness ada di [PHASE-5-STATUS.md](PHASE-5-STATUS.md).

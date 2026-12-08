@@ -101,7 +101,7 @@ export const examDraftQuestions=pgTable('exam_draft_questions',{
 },t=>[primaryKey({columns:[t.examId,t.sourceId]}),unique('exam_draft_order').on(t.examId,t.position)]);
 export const examQuestionSnapshots=pgTable('exam_question_snapshots',{
  id:uuid('id').defaultRandom().primaryKey(),examId:uuid('exam_id').notNull().references(()=>exams.id),sourceId:uuid('source_id').notNull(),position:integer('position').notNull(),content:jsonb('content').$type<import('@kanzus/shared').QuestionInput>().notNull(),
-},t=>[unique('exam_snapshot_source').on(t.examId,t.sourceId),unique('exam_snapshot_order').on(t.examId,t.position)]);
+},t=>[unique('exam_snapshot_identity').on(t.id,t.examId),unique('exam_snapshot_source').on(t.examId,t.sourceId),unique('exam_snapshot_order').on(t.examId,t.position)]);
 export const examSnapshotImages=pgTable('exam_snapshot_images',{
  snapshotId:uuid('snapshot_id').primaryKey().references(()=>examQuestionSnapshots.id),data:customType<{data:Buffer}>({dataType:()=> 'bytea'})('data').notNull(),mime:varchar('mime',{length:32}).notNull(),
 });
@@ -109,3 +109,20 @@ export const examSnapshotImages=pgTable('exam_snapshot_images',{
 export const bankReuseScopes=pgTable('bank_reuse_scopes',{
  bankId:uuid('bank_id').notNull().references(()=>questionBanks.id,{onDelete:'cascade'}),classId:uuid('class_id').notNull(),yearId:uuid('year_id').notNull(),unitId:uuid('unit_id').notNull(),grantedBy:uuid('granted_by').notNull().references(()=>users.id),
 },t=>[primaryKey({columns:[t.bankId,t.classId]}),foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]})]);
+
+
+export const examAttempts=pgTable('exam_attempts',{
+ id:uuid('id').defaultRandom().primaryKey(),examId:uuid('exam_id').notNull(),userId:uuid('user_id').notNull(),status:varchar('status',{length:16}).notNull().default('IN_PROGRESS'),startedAt:timestamp('started_at',{withTimezone:true}).notNull(),deadlineAt:timestamp('deadline_at',{withTimezone:true}).notNull(),submittedAt:timestamp('submitted_at',{withTimezone:true}),reason:varchar('reason',{length:16}),receiptId:uuid('receipt_id').unique(),receipt:jsonb('receipt'),order:jsonb('question_order').$type<Array<{id:string;options:string[]}>>().notNull(),violationCount:integer('violation_count').default(0).notNull(),cycleCount:integer('cycle_count').default(0).notNull(),lastViolationAt:timestamp('last_violation_at',{withTimezone:true}),lockedAt:timestamp('locked_at',{withTimezone:true}),unlockReason:text('unlock_reason'),unlockedBy:uuid('unlocked_by').references(()=>users.id),updatedAt:timestamp('updated_at',{withTimezone:true}).defaultNow().notNull(),createdAt:timestamp('created_at',{withTimezone:true}).defaultNow().notNull(),
+},t=>[foreignKey({columns:[t.examId,t.userId],foreignColumns:[examParticipants.examId,examParticipants.userId]}),unique('attempt_per_participant').on(t.examId,t.userId),unique('attempt_exam_identity').on(t.id,t.examId),check('attempt_status',sql`${t.status} in ('IN_PROGRESS','LOCKED','SUBMITTED','CANCELLED')`),check('attempt_terminal_consistency',sql`(${t.status} in ('SUBMITTED','CANCELLED')) = (${t.submittedAt} is not null and ${t.receiptId} is not null and ${t.reason} is not null and ${t.receipt} is not null)`),check('attempt_deadline',sql`${t.deadlineAt}>=${t.startedAt}`),index('attempt_expiry').on(t.status,t.deadlineAt),index('attempt_student').on(t.userId,t.examId)]);
+export const examResponses=pgTable('exam_responses',{
+ attemptId:uuid('attempt_id').notNull(),examId:uuid('exam_id').notNull(),snapshotId:uuid('snapshot_id').notNull(),value:jsonb('value').$type<string|string[]|null>().notNull(),doubtful:boolean('doubtful').notNull(),revision:integer('revision').notNull(),updatedAt:timestamp('updated_at',{withTimezone:true}).defaultNow().notNull(),
+},t=>[primaryKey({columns:[t.attemptId,t.snapshotId]}),foreignKey({columns:[t.attemptId,t.examId],foreignColumns:[examAttempts.id,examAttempts.examId]}),foreignKey({columns:[t.snapshotId,t.examId],foreignColumns:[examQuestionSnapshots.id,examQuestionSnapshots.examId]}),check('response_revision',sql`${t.revision}>0`)]);
+export const examMutations=pgTable('exam_mutations',{
+ attemptId:uuid('attempt_id').notNull().references(()=>examAttempts.id),mutationId:uuid('mutation_id').notNull(),digest:varchar('digest',{length:64}).notNull(),result:jsonb('result').notNull(),createdAt:timestamp('created_at',{withTimezone:true}).defaultNow().notNull(),
+},t=>[primaryKey({columns:[t.attemptId,t.mutationId]})]);
+export const examTokenAttempts=pgTable('exam_token_attempts',{
+ examId:uuid('exam_id').notNull().references(()=>exams.id),userId:uuid('user_id').notNull().references(()=>users.id),failures:integer('failures').notNull(),windowEnd:timestamp('window_end',{withTimezone:true}).notNull(),
+},t=>[primaryKey({columns:[t.examId,t.userId]})]);
+export const examViolationEvents=pgTable('exam_violation_events',{
+ attemptId:uuid('attempt_id').notNull().references(()=>examAttempts.id),eventId:uuid('event_id').notNull(),type:varchar('type',{length:32}).notNull(),actorId:uuid('actor_id').notNull().references(()=>users.id),reason:text('reason'),createdAt:timestamp('created_at',{withTimezone:true}).defaultNow().notNull(),
+},t=>[primaryKey({columns:[t.attemptId,t.eventId]})]);
