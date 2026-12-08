@@ -1,0 +1,92 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import ExcelJS from 'exceljs';
+import sharp from 'sharp';
+import {sql} from 'drizzle-orm';
+import type {FastifyInstance,HTTPMethods} from 'fastify';
+import {questionInput,type Bank,type Question} from '@kanzus/shared';
+import {buildApp} from '../src/app.js';
+import {createTestDatabase} from './test-database.js';
+import {Cleanup} from './support/lifecycle.js';
+import {createArtifacts} from './support/artifacts.js';
+import {questionTemplate} from '../src/modules/questions/questions.excel.js';
+type Body={id:string;items:Bank[];bank:Bank;questions:Question[];count:number;valid:boolean;errors:Array<{row:number;message:string}>;csrfToken?:string};
+class Client{
+ cookie='';csrf='';constructor(readonly app:FastifyInstance){}
+ async call(method:HTTPMethods,url:string,payload?:unknown,csrf=true){const r=await this.app.inject({method,url,headers:{host:'school.test',origin:'http://school.test','content-type':'application/json',cookie:this.cookie,'x-csrf-token':csrf?this.csrf:''},...(payload===undefined?{}:{payload:JSON.stringify(payload)})});const cookie=r.headers['set-cookie'];if(cookie)this.cookie=(Array.isArray(cookie)?cookie[0]!:cookie).split(';')[0]!;const body=r.headers['content-type']?.includes('application/json')?r.json() as Body:{} as Body;if(body.csrfToken)this.csrf=body.csrfToken;return{status:r.statusCode,body,headers:r.headers,raw:r.rawPayload};}
+ async login(name:string,password:string){await this.call('GET','/api/auth/session');assert.equal((await this.call('POST','/api/auth/login',{username:name,password})).status,200);}
+}
+test('FASE 3 Question Bank — PostgreSQL authorization and feature integration',async t=>{
+ const cleanup=new Cleanup();const artifacts=await createArtifacts('phase3-integration');const checks:string[]=[];let status:'PASS'|'FAIL'='FAIL';
+ try{
+ const f=await createTestDatabase();cleanup.add(()=>f.close());const app=await buildApp(f.env,f.database.check,f.database.db);cleanup.add(()=>app.close());
+ const sa=new Client(app),admin=new Client(app),foreign=new Client(app),teacher=new Client(app),peer=new Client(app),student=new Client(app);for(const [c,name]of [[sa,'super'],[admin,'admina'],[foreign,'adminb'],[teacher,'teachera'],[peer,'teachermulti'],[student,'studenta']]as const)await c.login(name,f.password);
+ const base=`/api/question-banks/${f.unitA.id}`,academic=`/api/academic/${f.unitA.id}`;
+ const run=async(name:string,body:()=>Promise<void>)=>{let passed=false;await t.test(name,async()=>{try{await body();passed=true;}catch{throw new Error(`Question Bank scenario failed: ${name}`);}});if(!passed)throw new Error('Question Bank scenario failed');checks.push(name);};
+ const create=async(kind:string,payload:unknown)=>{const r=await sa.call('POST',`${academic}/${kind}`,payload);assert.equal(r.status,201);return r.body.id;};
+ const year=await create('years',{name:'2026/2027',start_date:'2026-07-01',end_date:'2027-06-30',active:true});const semester=await create('semesters',{year_id:year,name:'GANJIL',start_date:'2026-07-01',end_date:'2026-12-31',active:true});const cls=await create('classes',{year_id:year,name:'VII A',grade:'VII',active:true});const otherClass=await create('classes',{year_id:year,name:'VII B',grade:'VII',active:true});const subject=await create('subjects',{code:'MAT',name:'Matematika',active:true});const otherSubject=await create('subjects',{code:'IPA',name:'IPA',active:true});
+ const assignment={teacher_id:f.accounts.teachera!.id,year_id:year,semester_id:semester,class_id:cls,subject_id:subject,active:true};const assignmentId=await create('assignments',assignment);await create('assignments',{...assignment,teacher_id:f.accounts.teachermulti!.id});
+ const bankInput={year_id:year,semester_id:semester,class_id:cls,subject_id:subject,title:'Bank Semester',description:'Unicode العربية'};let bank='',adminBank='',question='';let questions:Question[]=[];
+ const options=['Satu','Dua','Tiga','Empat'].map(text=>({id:randomUUID(),text}));const mc=questionInput.parse({type:'MULTIPLE_CHOICE',prompt:'اختر الإجابة\n2 + 2 = … <b>teks biasa</b>',direction:'rtl',options,correct_ids:[options[3]!.id],weight:1.125});
+ const detail=async(c=teacher)=>(await c.call('GET',`${base}/${bank}`)).body;
+ const file=(await questionTemplate()).toString('base64');const image=await sharp({create:{width:30,height:20,channels:3,background:'navy'}}).png().toBuffer();
+ await run('Additive migration retains Phase 2 academic data',async()=>{
+  let legacy='';const upgraded=await createTestDatabase({beforeMigration:async(name,client)=>{if(!name.startsWith('0003_'))return;const u=(await client.query("insert into education_units(code,name) values('LEGACY3','Legacy Phase 2') returning id")).rows[0].id;legacy=(await client.query("insert into academic_years(unit_id,name,start_date,end_date) values($1,'Retained','2025-01-01','2025-12-31') returning id",[u])).rows[0].id;}});
+  try{assert.equal((await upgraded.database.pool.query('select name from academic_years where id=$1',[legacy])).rows[0].name,'Retained');}finally{await upgraded.close();}
+ });
+ await run('Super Admin creates, reads and updates bank metadata',async()=>{const r=await sa.call('POST',base,bankInput);assert.equal(r.status,201);adminBank=r.body.id;assert.equal((await sa.call('PUT',`${base}/${adminBank}`,{...bankInput,title:'Admin Bank'})).status,200);assert.equal((await sa.call('GET',`${base}/${adminBank}`)).body.bank.title,'Admin Bank');});
+ await run('Admin Unit is limited to authorized units including listing',async()=>{assert.equal((await admin.call('GET',`${base}/${adminBank}`)).status,200);for(const method of ['GET','POST'] as const)assert.equal((await foreign.call(method,base,method==='POST'?bankInput:undefined)).status,403);assert.equal((await foreign.call('PUT',`${base}/${adminBank}`,bankInput)).status,403);});
+ await run('Teacher creates bank only in exact active assignment context',async()=>{const r=await teacher.call('POST',base,bankInput);assert.equal(r.status,201);bank=r.body.id;assert.equal((await detail()).bank.owner_id,f.accounts.teachera!.id);});
+ await run('Teacher cannot use unassigned class subject or unit',async()=>{for(const input of [{...bankInput,class_id:otherClass},{...bankInput,subject_id:otherSubject}])assert.equal((await teacher.call('POST',base,input)).status,403);assert.equal((await teacher.call('POST',`/api/question-banks/${f.unitB.id}`,bankInput)).status,403);});
+ await run('Teacher cannot list or access another owner even with same assignment',async()=>{assert.equal((await peer.call('GET',`${base}/${bank}`)).status,403);assert.equal((await peer.call('POST',`${base}/${bank}/duplicate`,{})).status,403);assert.equal((await teacher.call('GET',base)).body.items.some(b=>b.id===adminBank),false);});
+ await run('Empty banks cannot become READY',async()=>{assert.equal((await teacher.call('POST',`${base}/${bank}/status`,{status:'READY'})).status,400);});
+ await run('CRUD supports all five question types and preserves Arabic',async()=>{
+  const payloads=[mc,questionInput.parse({...mc,type:'MULTIPLE_RESPONSE',correct_ids:[options[0]!.id,options[2]!.id],direction:'auto'}),questionInput.parse({type:'TRUE_FALSE',prompt:'صحيح؟',options:options.slice(0,2).map((o,i)=>({...o,text:i?'Salah':'Benar'})),correct_ids:[options[0]!.id]}),questionInput.parse({type:'SHORT_ANSWER',prompt:'Isian',answers:[' ١٢ ','012','Jakarta']}),questionInput.parse({type:'ESSAY',prompt:'Jelaskan',rubric:'Isi dan alasan',weight:2})];
+  for(const payload of payloads)assert.equal((await teacher.call('POST',`${base}/${bank}/questions`,payload)).status,201);
+  questions=(await detail()).questions;question=questions[0]!.id;assert.equal(questions.length,5);assert.equal(questions[0]!.content.prompt,mc.prompt);assert.equal(questions[0]!.content.direction,'rtl');
+  for(const q of questions)assert.equal((await teacher.call('PUT',`${base}/${bank}/questions/${q.id}`,{...q.content,explanation:'Pembahasan'})).status,200);
+ });
+ await run('Invalid type key option count and weight are rejected',async()=>{for(const change of [{type:'UNKNOWN'},{options:[options[0]]},{correct_ids:[randomUUID()]},{correct_ids:[]},{weight:0},{answers:['invalid']}])assert.equal((await teacher.call('POST',`${base}/${bank}/questions`,{...mc,...change})).status,400);assert.equal((await detail()).questions.length,5);});
+ await run('Stable option IDs retain correct answer after option reorder',async()=>{assert.equal((await teacher.call('PUT',`${base}/${bank}/questions/${question}`,{...mc,options:[...mc.options].reverse()})).status,200);const q=(await detail()).questions[0]!;assert.equal(q.content.correct_ids[0],options[3]!.id);assert.equal(q.content.options[0]!.id,options[3]!.id);});
+ await run('Question order and total decimal weight persist',async()=>{const ids=questions.map(q=>q.id).reverse();assert.equal((await teacher.call('POST',`${base}/${bank}/reorder`,{ids})).status,200);const d=await detail();assert.deepEqual(d.questions.map(q=>q.id),ids);assert.deepEqual(d.questions.map(q=>q.position),[1,2,3,4,5]);assert.equal(d.bank.total_weight,6.25);assert.equal((await teacher.call('POST',`${base}/${bank}/reorder`,{ids:[question,question]})).status,400);});
+ await run('Image upload validates content and returns private no-store image',async()=>{assert.equal((await teacher.call('POST',`${base}/${bank}/questions/${question}/image`,{file:image.toString('base64')})).status,200);const r=await teacher.call('GET',`${base}/${bank}/questions/${question}/image`);assert.equal(r.status,200);assert.equal(r.headers['content-type'],'image/webp');assert.equal(r.headers['cache-control'],'no-store');assert.equal((await sharp(r.raw).metadata()).width,30);});
+ await run('Invalid and oversized image uploads are rejected without replacing image',async()=>{for(const file of [Buffer.from('<svg/>').toString('base64'),Buffer.from('not-image').toString('base64'),Buffer.alloc(2097153).toString('base64')])assert.equal((await teacher.call('POST',`${base}/${bank}/questions/${question}/image`,{file})).status,400);assert.equal((await teacher.call('GET',`${base}/${bank}/questions/${question}/image`)).status,200);});
+ await run('Students denied every bank question import key and image endpoint',async()=>{
+  const requests:Array<[HTTPMethods,string,unknown?]>=[['GET',base],['POST',base,bankInput],['GET',`${base}/${bank}`],['PUT',`${base}/${bank}`,bankInput],['POST',`${base}/${bank}/delete`,{}],['POST',`${base}/${bank}/status`,{status:'READY'}],['POST',`${base}/${bank}/duplicate`,{}],['POST',`${base}/${bank}/reorder`,{ids:questions.map(q=>q.id)}],['POST',`${base}/${bank}/questions`,mc],['PUT',`${base}/${bank}/questions/${question}`,mc],['POST',`${base}/${bank}/questions/${question}/delete`,{}],['POST',`${base}/${bank}/questions/${question}/duplicate`,{}],['GET',`${base}/${bank}/questions/${question}/image`],['POST',`${base}/${bank}/questions/${question}/image`,{file:null}],['GET',`${base}/${bank}/import/template`],['POST',`${base}/${bank}/import/preview`,{file}],['POST',`${base}/${bank}/import/confirm`,{file}]];
+  for(const [method,url,payload]of requests)assert.equal((await student.call(method,url,payload)).status,403);
+  assert.equal((await new Client(app).call('GET',`${base}/${bank}/questions/${question}/image`)).status,401);assert.equal((await peer.call('GET',`${base}/${bank}/questions/${question}/image`)).status,403);
+ });
+ await run('Question duplication copies image and remaps keys; safe deletion works',async()=>{const r=await teacher.call('POST',`${base}/${bank}/questions/${question}/duplicate`,{});assert.equal(r.status,200);const copy=(await detail()).questions.find(q=>q.id===r.body.id)!;assert.ok(copy.image_id);assert.notEqual(copy.content.options[0]!.id,options[3]!.id);assert.ok(copy.content.options.some(o=>o.id===copy.content.correct_ids[0]));assert.equal((await teacher.call('POST',`${base}/${bank}/questions/${copy.id}/delete`,{})).status,200);assert.equal((await detail()).questions.length,5);});
+ await run('Bank duplication copies all questions and images into independent DRAFT',async()=>{const r=await teacher.call('POST',`${base}/${bank}/duplicate`,{});assert.equal(r.status,200);const d=(await teacher.call('GET',`${base}/${r.body.id}`)).body;assert.equal(d.bank.status,'DRAFT');assert.equal(d.questions.length,5);assert.ok(d.questions.some(q=>q.image_id));assert.ok(d.questions.every(q=>!questions.some(old=>old.id===q.id)));});
+ await run('READY validates questions and editing resets clearly to DRAFT',async()=>{
+  await f.database.db.execute(sql`update bank_questions set content=jsonb_set(content,'{type}','"UNKNOWN"'::jsonb) where id=${question}`);
+  assert.equal((await teacher.call('POST',`${base}/${bank}/status`,{status:'READY'})).status,400);
+  assert.equal((await teacher.call('PUT',`${base}/${bank}/questions/${question}`,mc)).status,200);
+  assert.equal((await teacher.call('POST',`${base}/${bank}/status`,{status:'READY'})).status,200);assert.equal((await detail()).bank.status,'READY');assert.equal((await teacher.call('PUT',`${base}/${bank}/questions/${question}`,mc)).status,200);assert.equal((await detail()).bank.status,'DRAFT');});
+ await run('Excel template preview and atomic confirm append all five types',async()=>{assert.equal((await teacher.call('GET',`${base}/${bank}/import/template`)).status,200);assert.equal((await teacher.call('POST',`${base}/${bank}/import/preview`,{file})).body.valid,true);const r=await teacher.call('POST',`${base}/${bank}/import/confirm`,{file});assert.equal(r.status,200);assert.equal(r.body.count,5);assert.equal((await detail()).questions.length,10);});
+ await run('Invalid Excel has numbered errors and never partially inserts',async()=>{const w=new ExcelJS.Workbook();await w.xlsx.load(await questionTemplate() as unknown as Parameters<typeof w.xlsx.load>[0]);w.worksheets[0]!.getRow(3).getCell(9).value='Z';const bad=Buffer.from(await w.xlsx.writeBuffer()).toString('base64');const preview=await teacher.call('POST',`${base}/${bank}/import/preview`,{file:bad});assert.equal(preview.body.valid,false);assert.equal(preview.body.errors[0]!.row,3);assert.equal((await teacher.call('POST',`${base}/${bank}/import/confirm`,{file:bad})).status,400);assert.equal((await detail()).questions.length,10);});
+ await run('Import rollback removes earlier rows and preserves READY when capacity fails mid-transaction',async()=>{
+  await f.database.db.execute(sql`insert into bank_questions(bank_id,position,content) select ${bank},n,${JSON.stringify(mc)}::jsonb from generate_series(11,998) as n`);
+  assert.equal((await teacher.call('POST',`${base}/${bank}/status`,{status:'READY'})).status,200);
+  try{
+   assert.equal((await teacher.call('POST',`${base}/${bank}/import/confirm`,{file})).status,400);
+   const d=await detail();assert.equal(d.questions.length,998);assert.equal(d.bank.status,'READY');
+  }finally{await f.database.db.execute(sql`delete from bank_questions where bank_id=${bank} and position>10`);}
+ });
+ await run('Revoked assignment blocks old URLs images mutations and valid import preview confirmation',async()=>{
+  assert.equal((await sa.call('PUT',`${academic}/assignments/${assignmentId}`,{...assignment,active:false})).status,200);
+  assert.equal((await teacher.call('GET',base)).body.items.length,0);
+  for(const [method,suffix,payload]of [['GET','',undefined],['POST','/duplicate',{}],['POST','/status',{status:'READY'}],['POST','/questions',mc],['GET',`/questions/${question}/image`,undefined],['POST',`/questions/${question}/image`,{file:null}],['POST','/import/confirm',{file}]]as const)assert.equal((await teacher.call(method,`${base}/${bank}${suffix}`,payload)).status,403);
+  assert.equal((await admin.call('GET',`${base}/${bank}`)).status,200);assert.equal((await admin.call('PUT',`${base}/${bank}`,bankInput)).status,200);assert.equal((await sa.call('PUT',`${academic}/assignments/${assignmentId}`,assignment)).status,200);
+ });
+ await run('Inactive teacher membership and context revoke read access immediately',async()=>{
+  await f.database.db.execute(sql`update auth_memberships set active=false where user_id=${f.accounts.teachera!.id} and unit_id=${f.unitA.id}`);assert.equal((await teacher.call('GET',`${base}/${bank}`)).status,403);await f.database.db.execute(sql`update auth_memberships set active=true where user_id=${f.accounts.teachera!.id} and unit_id=${f.unitA.id}`);
+  await f.database.db.execute(sql`update academic_subjects set active=false where id=${subject}`);assert.equal((await teacher.call('GET',`${base}/${bank}`)).status,403);assert.equal((await admin.call('GET',`${base}/${bank}`)).status,200);await f.database.db.execute(sql`update academic_subjects set active=true where id=${subject}`);
+ });
+ await run('Archived bank preserves history refuses mutation and can be restored',async()=>{assert.equal((await teacher.call('POST',`${base}/${bank}/status`,{status:'ARCHIVED'})).status,200);assert.equal((await teacher.call('POST',`${base}/${bank}/questions`,mc)).status,400);assert.equal((await teacher.call('POST',`${base}/${bank}/import/confirm`,{file})).status,400);assert.equal((await detail()).questions.length,10);assert.equal((await teacher.call('POST',`${base}/${bank}/status`,{status:'DRAFT'})).status,200);});
+ await run('Image replace remove and bank delete clean up only their own resources',async()=>{assert.equal((await teacher.call('POST',`${base}/${bank}/questions/${question}/image`,{file:image.toString('base64')})).status,200);assert.equal((await teacher.call('POST',`${base}/${bank}/questions/${question}/image`,{file:null})).status,200);assert.equal((await detail()).questions.find(q=>q.id===question)!.image_id,null);assert.equal((await admin.call('POST',`${base}/${adminBank}/delete`,{})).status,200);assert.equal((await detail()).questions.length,10);});
+ await run('Authentication CSRF and cross-bank question IDs remain protected',async()=>{assert.equal((await new Client(app).call('GET',base)).status,401);assert.equal((await teacher.call('POST',`${base}/${bank}/questions`,mc,false)).status,403);assert.equal((await teacher.call('PUT',`${base}/${bank}/questions/${randomUUID()}`,mc)).status,403);const logs=await f.repo.logs([f.unitA.id]);assert.ok(logs.some(e=>e.event==='QUESTIONS_IMPORTED'));});
+ status='PASS';
+ }finally{try{await cleanup.close();}catch{status='FAIL';throw new Error('Question Bank cleanup failed');}finally{await artifacts.finish(status,checks,25);}}
+});

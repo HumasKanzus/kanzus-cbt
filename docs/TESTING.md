@@ -65,3 +65,26 @@ Akuisisi fixture paralel menggunakan allSettled dan mencatat setiap resource suk
 Setiap report menyimpan manifest path/SHA-256 source tracked dan untracked relevan, perubahan tracked, penghapusan, baseline/branch/dirty, fingerprint agregat deterministik dan identitas konfigurasi nonrahasia. Source, migration, build/test config, manifest dan lockfile tercakup; .env/data/trace/screenshot/artefak dikecualikan. Fingerprint diperiksa sebelum dan sesudah run; source yang berubah membuat report FAIL dan exit nonzero. Bekukan source sebelum regresi final. Bukti durable harus menyalin hanya report/manifest/ringkasan tersanitasi terpilih ke lampiran review, bukan seluruh .cache. Commit baseline saja bukan identitas perubahan uncommitted.
 
 Untuk regresi final dari satu snapshot source, gunakan `npm run verify:phase17b` setelah seluruh perubahan dibekukan. Driver menjalankan unit, typecheck, build, isolation database, integration, browser production/development, regresi browser dan git diff --check. Gunakan VERIFICATION_EVIDENCE_DIR di luar checkout untuk ringkasan durable. Driver hanya menyalin report JSON tersanitasi dari jendela run ini beserta SHA-256; tidak menyalin ownership endpoint, raw log, screenshot, trace, atau .env. Run yang source-nya berubah/mismatch tetap gagal dan bukan bukti final. Tidak ada commit/push yang dilakukan driver.
+
+## FASE 3 — Question Bank
+
+Dengan konfigurasi TEST_DATABASE_URL/allowlist dan Chromium yang sama:
+
+```
+npm test
+npm run typecheck
+npm run build
+npm run test:isolation-db
+npm run test:questions
+npm run test:questions-browser
+npm run test:integration
+npm run test:academic
+npm run test:auth-browser
+npm run test:academic-browser
+npm run test:browser
+git diff --check
+```
+
+`test:questions` membuat fixture unik, menggunakan migration 0000–0003, menguji upgrade data FASE 2, role/unit/owner/assignment, lima tipe soal, UUID opsi, duplikasi, gambar privat, READY dan import atomik. Skenario batas kapasitas sengaja gagal sesudah sebagian INSERT dilakukan: transaksi harus mengembalikan seluruh INSERT dan status READY. Tidak ada perubahan pada database operasional. Fixture helper hanya menambahkan nama tabel FASE 3 yang telah direview ke allowlist ekspresi constraint; pemeriksaan target/koneksi/privilege existing tetap berlaku.
+
+Browser Question Bank memakai real API + fixture, lima editor/preview, Arab/RTL/HTML sebagai teks, unsaved navigation/logout, gambar, urutan, status, Excel, duplikasi, responsif dan penolakan siswa. Tidak merekam trace/cookie/credential. Report tersanitasi tetap di `.cache/verification` (diabaikan Git); ringkasan tahan lama ada di PHASE-3-STATUS.md. Windows/Edge/LAN diuji terpisah setelah integrasi.
