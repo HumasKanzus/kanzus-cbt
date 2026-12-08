@@ -92,3 +92,9 @@ Rujukan: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets
 ## Perubahan runner FASE 1.7
 
 Petunjuk testing schema pada DATABASE_URL di atas adalah perilaku historis FASE 1. Runner sekarang wajib memakai database terpisah melalui TEST_DATABASE_URL dan allowlist live. Tidak ada fallback ke DATABASE_URL aplikasi. Browser dapat memakai Chromium atau Edge terpasang, dan hasil tidak lagi menimpa docs/verification. Ikuti [TESTING.md](TESTING.md) dan [panduan Windows](WINDOWS-TEST-DATABASE.md).
+
+## Penyesuaian kapasitas FASE 5 (menggantikan default shared-IP lama)
+
+Baseline real HTTP 180 akun sintetis dari satu IP, concurrency 12, hanya meloloskan 50 akun; 130 terkena 429 (termasuk issuance session anonim). Default `AUTH_LOGIN_IP_LIMIT=600` dan `AUTH_SESSION_IP_LIMIT=600` per 15 menit kini configurable dan bounded. Perlindungan username tetap 10/15 menit. Scrypt N=131072, dua job, queue 20 tetap; tidak ada hashing bypass atau trust X-Forwarded-For. Budget 600 memberi ruang tiga gelombang 180 login plus operator, dengan tradeoff budget percobaan lintas username per IP lebih besar. Monitor dan sesuaikan untuk proxy/NAT aktual.
+
+Saturasi hashing mengembalikan 503 AUTH_BUSY dengan Retry-After 2; frontend hanya me-retry login 503 maksimal tiga kali dengan jitter. Rate limit 429 tetap ditampilkan, bukan di-retry otomatis. Hasil kapasitas setelah perubahan dicatat dalam PHASE-5-STATUS.

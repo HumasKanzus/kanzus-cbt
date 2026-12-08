@@ -137,3 +137,27 @@ Detail manajemen mengembalikan `{exam,classes,participants,questions,warnings}`.
 GET `/api/my-exams/:unitId` khusus STUDENT aktif dengan membership/unit aktif. Response `{items:[{id,title,subject_name,class_name,starts_at,ends_at,duration_minutes,question_count,instructions,schedule_status,server_now}]}` diproyeksikan eksplisit dari published participant snapshot. Tidak ada content soal/image/kunci/token/answers/rubric/explanation/roster. Placement baru tidak mengubah daftar peserta published, tetapi status akun/role/membership diperiksa pada akses baru. CANCELLED/ARCHIVED/DRAFT tidak ditampilkan. Tidak ada tombol/endpoint mulai ujian pada FASE 4.
 
 Snapshot question ID dan source UUID terpisah; source_id hanya traceability tanpa FK. Gambar snapshot disalin bytea/MIME ke tabel sendiri. Atomic publication mengunci perubahan auth/akademik/Question Bank menggunakan advisory transaction lock existing, memvalidasi konflik overlap peserta lalu menyalin soal/gambar, memperbarui identitas peserta/konteks, dan terakhir status/timestamp. Trigger failure dalam fixture membuktikan rollback setelah INSERT awal; unique constraint dan serialisasi mencegah snapshot ganda.
+
+## Exam Engine — FASE 5
+
+Semua endpoint di bawah `/api/engine/:unitId`, memakai session existing, unit scope, CSRF/Origin untuk mutation, dan `Cache-Control: no-store`. Siswa hanya dapat mengakses attempt sendiri dengan eligibility aktif. Tidak ada key/rubric/explanation dalam projection siswa.
+
+| Method | Path | Kontrak |
+|---|---|---|
+| GET | `/lobby` | Metadata jadwal milik siswa, server time, status attempt/token-required; tanpa soal |
+| POST | `/exams/:examId/start` | `{token?: string}`; start idempotent atau resume attempt sah |
+| GET | `/attempts/:id` | State authoritative, order tetap, responses sendiri; soal hanya IN_PROGRESS |
+| POST | `/attempts/:id/save` | `{changes: AnswerMutation[]}` atomik maksimum 20 |
+| POST | `/attempts/:id/submit` | Final batch format sama; receipt persisten setelah commit |
+| POST | `/attempts/:id/violation` | Event UUID dan tipe visibility/fullscreen; dedup/debounce |
+| GET | `/attempts/:id/images/:snapshotId` | Binary gambar snapshot privat untuk attempt aktif |
+| GET | `/exams/:examId/attempts` | Operator berwenang: status peserta untuk pengawasan |
+| POST | `/exams/:examId/attempts/:id/unlock` | `{reason: string}`; alasan diaudit, deadline tidak berubah |
+
+`AnswerMutation`: `snapshot_id`, `answer` (stable option ID, array ID, string, atau null), `is_doubtful`, `expected_revision`, `mutation_id` UUID. Payload strict; body maksimal 128 KiB; SHORT_ANSWER maksimal 4000 karakter dan ESSAY 20000, tanpa silent truncation. MULTIPLE_RESPONSE menerima pilihan salah/tidak lengkap asalkan unik dan milik soal.
+
+State mengandung `server_now`, `deadline_at`, `status`, `responses`, `accepted_mutation_ids` dan receipt apabila terminal. HTTP 409 untuk revision stale atau mutation ID sama dengan payload berbeda; seluruh batch rollback. Client harus mengambil state terbaru dan memilih ulang secara sadar. Mutation ID yang sudah committed aman di-retry lintas restart. Terminal save tidak mengakui mutation baru. Token salah dibatasi lima kegagalan per siswa/ujian/lima menit; 429 dengan Retry-After 300. Resume attempt sah tidak memerlukan token ulang.
+
+Kontrak internal grading berikutnya dijelaskan di PHASE-5-STATUS; tidak diekspos sebagai API siswa.
+
+Jika deadline terlewati di tengah batch, API dapat merespons 409 `DEADLINE_REACHED`: seluruh batch rollback dan finalisasi DEADLINE di-commit secara terpisah sebelum rejection dikirim. Ambil state authoritative untuk receipt; jangan menganggap perubahan batch tersebut diterima. Finalisasi tidak memerlukan browser tetap terbuka.

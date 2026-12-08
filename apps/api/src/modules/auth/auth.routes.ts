@@ -1,3 +1,4 @@
+import { engineRoutes } from '../engine/engine.routes.js';
 import { examRoutes } from '../exams/exams.routes.js';
 import { questionRoutes } from '../questions/questions.routes.js';
 import { academicRoutes } from '../academic/academic.routes.js';
@@ -33,7 +34,7 @@ export async function authRoutes(app: FastifyInstance, service: AuthService) {
     z.strictObject({}).parse(request.query);
     let context = request.authContext;
     if (!context) {
-      if (!(await service.repo.takeAttempt(tokenHash(`anonymous:${request.ip}`), 120))) throw new HttpError(429, 'RATE_LIMITED', 'Terlalu banyak permintaan sesi. Coba lagi nanti.');
+      if (!(await service.repo.takeAttempt(tokenHash(`anonymous:${request.ip}`), service.env.AUTH_SESSION_IP_LIMIT))) throw new HttpError(429, 'RATE_LIMITED', 'Terlalu banyak permintaan sesi. Coba lagi nanti.');
       context = await service.mint(service.repo, null);
       setSession(reply, context);
     }
@@ -155,4 +156,5 @@ export async function authRoutes(app: FastifyInstance, service: AuthService) {
   await academicRoutes(app, service);
   await questionRoutes(app, service);
   await examRoutes(app, service);
+  await engineRoutes(app, service);
 }

@@ -31,11 +31,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [accept]);
   useEffect(() => { void refresh(); }, [refresh]);
   const request = useCallback(async <T,>(path: string, method = 'GET', body?: unknown, timeoutMs = 20000): Promise<T> => {
-    const response = await fetch(path, {
+    let response: Response;
+    for(let retry=0;;retry++){
+    response = await fetch(path, {
       method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(timeoutMs),
       headers: { 'Content-Type': 'application/json', ...(state ? { 'X-CSRF-Token': state.csrfToken } : {}) },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
+    if(response.status===503&&path==='/api/auth/login'&&retry<3){await response.arrayBuffer();await new Promise(resolve=>setTimeout(resolve,2000+crypto.getRandomValues(new Uint16Array(1))[0]!%1000));continue;}break;
+    }
     if (!response.ok) {
       if (response.status === 401) void refresh();
       const data = await response.json() as { error?: { message?: string } };

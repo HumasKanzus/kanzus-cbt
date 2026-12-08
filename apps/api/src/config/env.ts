@@ -10,6 +10,8 @@ export const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   HTTP_LAN_MODE: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
   SESSION_COOKIE_SECURE: z.enum(['true', 'false']).default('true').transform(value => value === 'true'),
+  AUTH_LOGIN_IP_LIMIT: z.coerce.number().int().min(50).max(3000).default(600),
+  AUTH_SESSION_IP_LIMIT: z.coerce.number().int().min(120).max(3000).default(600),
   SESSION_HOURS: z.coerce.number().int().min(1).max(24).default(8),
   DATABASE_URL: z.url().refine(value => /^postgres(ql)?:\/\//.test(value), 'Gunakan URL PostgreSQL'),
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://127.0.0.1:5173').transform(value => value.split(',').map(item => item.trim()).filter(Boolean)).pipe(z.array(z.url()).min(1)),

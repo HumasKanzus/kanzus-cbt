@@ -1,0 +1,12 @@
+import {secureUuid} from '@/lib/secure-uuid';
+import type {AnswerMutation} from '@kanzus/shared';
+export type RecoveryScope={user:string;unit:string;exam:string;attempt:string};
+const prefix=(s:RecoveryScope)=>[s.user,s.unit,s.exam,s.attempt].join('/');
+let connection:Promise<IDBDatabase>|undefined;
+let writes:Promise<unknown>=Promise.resolve();
+function db(){return connection??=new Promise<IDBDatabase>((resolve,reject)=>{const open=indexedDB.open('kanzus-engine-pending-v1',1);open.onupgradeneeded=()=>open.result.createObjectStore('pending',{keyPath:'key'});open.onsuccess=()=>resolve(open.result);open.onerror=()=>{connection=undefined;reject(new Error('Storage unavailable'));};});}
+function tx<T>(database:IDBDatabase,mode:IDBTransactionMode,work:(store:IDBObjectStore)=>IDBRequest<T>){return new Promise<T>((resolve,reject)=>{const transaction=database.transaction('pending',mode);const request=work(transaction.objectStore('pending'));transaction.oncomplete=()=>resolve(request.result);transaction.onerror=()=>reject(new Error('Storage failed'));transaction.onabort=()=>reject(new Error('Storage failed'));});}
+export function recoveryClient(){const key='kanzus-engine-client';let id=sessionStorage.getItem(key);if(!id){id=secureUuid();sessionStorage.setItem(key,id);}return id;}
+export async function readPending(s:RecoveryScope,client:string){await writes.catch(()=>{});const database=await db();const all=await tx(database,'readonly',store=>store.getAll()) as Array<{key:string;changes:AnswerMutation[];expires:number}>;for(const entry of all)if(entry.expires<Date.now())await tx(database,'readwrite',store=>store.delete(entry.key));return all.find(q=>q.key===`${prefix(s)}/${client}`&&q.expires>Date.now())?.changes??[];}
+export function persistPending(s:RecoveryScope,client:string,changes:AnswerMutation[]){const snapshot=structuredClone(changes);const task=writes.catch(()=>{}).then(async()=>{const database=await db();const key=`${prefix(s)}/${client}`;if(snapshot.length)await tx(database,'readwrite',store=>store.put({key,changes:snapshot,expires:Date.now()+48*3600000}));else await tx(database,'readwrite',store=>store.delete(key));});writes=task;return task;}
+export function clearAttemptPending(s:RecoveryScope){const task=writes.catch(()=>{}).then(async()=>{const database=await db();const all=await tx(database,'readonly',store=>store.getAllKeys());for(const key of all)if(String(key).startsWith(prefix(s)+'/'))await tx(database,'readwrite',store=>store.delete(key));});writes=task;return task;}

@@ -4,6 +4,7 @@ import { HttpError } from './http-error.js';
 
 export function registerErrors(app: FastifyInstance) {
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof HttpError && ['AUTH_BUSY','RATE_LIMITED'].includes(error.code)) reply.header('Retry-After', error.code==='AUTH_BUSY'?'2':'900');
     if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: { code: error.code, message: error.message, requestId: request.id } });
     const cause = error instanceof Error && 'cause' in error ? error.cause : error;
     if (typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === '23505') return reply.code(409).send({ error: { code: 'CONFLICT', message: 'Username, NIS, kode/nama akademik, atau relasi sudah digunakan dalam lingkupnya.', requestId: request.id } });

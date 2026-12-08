@@ -52,7 +52,7 @@ export class AuthService {
     return unit;
   }
   async login(context: Context, input: { username: string; password: string }, meta: RequestMeta): Promise<Context> {
-    const ipAllowed = await this.repo.takeAttempt(tokenHash(`login-ip:${meta.sourceIp}`), 50);
+    const ipAllowed = await this.repo.takeAttempt(tokenHash(`login-ip:${meta.sourceIp}`), this.env.AUTH_LOGIN_IP_LIMIT);
     const accountAllowed = await this.repo.takeAttempt(tokenHash(`login-name:${input.username}`), 10);
     if (!ipAllowed || !accountAllowed) {
       await this.repo.audit({ ...meta, event: 'LOGIN_RATE_LIMITED', outcome: 'DENIED' });

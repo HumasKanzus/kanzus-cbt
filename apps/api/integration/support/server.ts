@@ -24,7 +24,7 @@ async function stop(child: ChildProcess) {
   if (!stopped) { child.kill('SIGKILL'); await Promise.race([once(child, 'exit'), delay(3000)]); }
   if (child.exitCode === null && child.signalCode === null) throw new Error('Test server cleanup failed');
 }
-export async function startTestServers(cleanup: Cleanup, connectionString: string, development = false) {
+export async function startTestServers(cleanup: Cleanup, connectionString: string, development = false, bindHost: '127.0.0.1' | '0.0.0.0' = '127.0.0.1') {
   const apiPort = await freePort();
   const webPort = development ? await freePort() : apiPort;
   if (development && webPort === apiPort) throw new TestBlocked('Konflik alokasi port testing.');
@@ -41,7 +41,7 @@ export async function startTestServers(cleanup: Cleanup, connectionString: strin
   const config = readTestConfig();
   const guardPreload = new URL('./database-preload.ts', import.meta.url).href;
   const api = await start(['--import', 'tsx/esm', '--import', guardPreload, '--import', preload, fileURLToPath(new URL('../../dist/server.js', import.meta.url))], {
-    ...process.env, TEST_APPLICATION_IDENTITY: JSON.stringify({database: config.applicationDatabase, role: config.applicationRole}), DATABASE_URL: connectionString, NODE_ENV: development ? 'development' : 'production', HOST: '127.0.0.1', PORT: String(apiPort),
+    ...process.env, TEST_APPLICATION_IDENTITY: JSON.stringify({database: config.applicationDatabase, role: config.applicationRole}), DATABASE_URL: connectionString, NODE_ENV: development ? 'development' : 'production', HOST: bindHost, PORT: String(apiPort),
     LOG_LEVEL: 'silent', HTTP_LAN_MODE: 'true', SESSION_COOKIE_SECURE: 'false', TEST_SERVER_NONCE: nonce,
   }, root);
   const apiOrigin = `http://127.0.0.1:${apiPort}`;
