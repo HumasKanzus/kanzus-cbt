@@ -34,7 +34,10 @@
     "test:exams-browser": "tsx apps/api/integration/exams-browser.ts",
     "test:exam-engine": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/engine.integration.ts",
     "test:exam-engine-browser": "tsx apps/api/integration/engine-browser.ts",
-    "test:exam-engine-load": "tsx apps/api/integration/engine-load.ts"
+    "test:exam-engine-load": "tsx apps/api/integration/engine-load.ts",
+    "test:grading": "npm run build -w @kanzus/shared && tsx --test apps/api/integration/grading.integration.ts",
+    "test:grading-browser": "tsx apps/api/integration/grading-browser.ts",
+    "test:grading-load": "tsx apps/api/integration/grading-load.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
