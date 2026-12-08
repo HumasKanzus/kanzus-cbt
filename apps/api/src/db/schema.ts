@@ -86,3 +86,26 @@ export const bankQuestions = pgTable('bank_questions',{
 export const questionImages = pgTable('question_images',{
  id:uuid('id').defaultRandom().primaryKey(),questionId:uuid('question_id').notNull().references(()=>bankQuestions.id).unique(),data:customType<{data:Buffer}>({dataType:()=> 'bytea'})('data').notNull(),mime:varchar('mime',{length:32}).notNull(),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),
 },t=>[check('question_image_size',sql`octet_length(${t.data})<=2097152`),check('question_image_mime',sql`${t.mime} in ('image/png','image/jpeg','image/webp')`)]);
+
+export const exams=pgTable('exams',{
+ id:uuid('id').defaultRandom().primaryKey(),unitId:uuid('unit_id').notNull(),yearId:uuid('year_id').notNull(),semesterId:uuid('semester_id').notNull(),subjectId:uuid('subject_id').notNull(),ownerId:uuid('owner_id').notNull().references(()=>users.id),title:varchar('title',{length:200}).notNull(),description:text('description').notNull().default(''),instructions:text('instructions').notNull().default(''),startsAt:timestamp('starts_at',{withTimezone:true}),endsAt:timestamp('ends_at',{withTimezone:true}),durationMinutes:integer('duration_minutes').notNull().default(60),config:jsonb('config').$type<import('@kanzus/shared').ExamInput['config']>().notNull(),status:varchar('status',{length:16}).notNull().default('DRAFT'),tokenHash:varchar('token_hash',{length:64}),context:jsonb('context').$type<Record<string,unknown>>(),publishedAt:timestamp('published_at',{withTimezone:true}),createdAt:timestamp('created_at',{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp('updated_at',{withTimezone:true}).defaultNow().notNull(),
+},t=>[unique('exam_context_scope').on(t.id,t.yearId,t.unitId),foreignKey({columns:[t.semesterId,t.yearId,t.unitId],foreignColumns:[semesters.id,semesters.yearId,semesters.unitId]}),foreignKey({columns:[t.subjectId,t.unitId],foreignColumns:[subjects.id,subjects.unitId]}),check('exam_status_valid',sql`${t.status} in ('DRAFT','PUBLISHED','CANCELLED','ARCHIVED')`),check('exam_duration_positive',sql`${t.durationMinutes}>0`),check('exam_schedule_valid',sql`${t.startsAt} is null or ${t.endsAt} is null or (${t.startsAt}<${t.endsAt} and ${t.durationMinutes}*interval '1 minute'<=${t.endsAt}-${t.startsAt})`),index('exam_listing').on(t.unitId,t.ownerId,t.status),index('exam_schedule').on(t.startsAt,t.endsAt)]);
+export const examClasses=pgTable('exam_classes',{
+ examId:uuid('exam_id').notNull(),classId:uuid('class_id').notNull(),yearId:uuid('year_id').notNull(),unitId:uuid('unit_id').notNull(),
+},t=>[primaryKey({columns:[t.examId,t.classId]}),foreignKey({columns:[t.examId,t.yearId,t.unitId],foreignColumns:[exams.id,exams.yearId,exams.unitId]}),foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]})]);
+export const examParticipants=pgTable('exam_participants',{
+ examId:uuid('exam_id').notNull().references(()=>exams.id),userId:uuid('user_id').notNull().references(()=>users.id),classId:uuid('class_id').notNull().references(()=>academicClasses.id),identity:jsonb('identity').$type<{display_name:string;nis:string|null;class_name:string}>().notNull(),
+},t=>[primaryKey({columns:[t.examId,t.userId]}),index('exam_participant_user').on(t.userId,t.examId)]);
+export const examDraftQuestions=pgTable('exam_draft_questions',{
+ examId:uuid('exam_id').notNull().references(()=>exams.id),sourceId:uuid('source_id').notNull(),position:integer('position').notNull(),sourceVersion:text('source_version').notNull(),
+},t=>[primaryKey({columns:[t.examId,t.sourceId]}),unique('exam_draft_order').on(t.examId,t.position)]);
+export const examQuestionSnapshots=pgTable('exam_question_snapshots',{
+ id:uuid('id').defaultRandom().primaryKey(),examId:uuid('exam_id').notNull().references(()=>exams.id),sourceId:uuid('source_id').notNull(),position:integer('position').notNull(),content:jsonb('content').$type<import('@kanzus/shared').QuestionInput>().notNull(),
+},t=>[unique('exam_snapshot_source').on(t.examId,t.sourceId),unique('exam_snapshot_order').on(t.examId,t.position)]);
+export const examSnapshotImages=pgTable('exam_snapshot_images',{
+ snapshotId:uuid('snapshot_id').primaryKey().references(()=>examQuestionSnapshots.id),data:customType<{data:Buffer}>({dataType:()=> 'bytea'})('data').notNull(),mime:varchar('mime',{length:32}).notNull(),
+});
+// Explicit reuse scope extends a bank's single original class; it never grants bank ownership/read access.
+export const bankReuseScopes=pgTable('bank_reuse_scopes',{
+ bankId:uuid('bank_id').notNull().references(()=>questionBanks.id,{onDelete:'cascade'}),classId:uuid('class_id').notNull(),yearId:uuid('year_id').notNull(),unitId:uuid('unit_id').notNull(),grantedBy:uuid('granted_by').notNull().references(()=>users.id),
+},t=>[primaryKey({columns:[t.bankId,t.classId]}),foreignKey({columns:[t.classId,t.yearId,t.unitId],foreignColumns:[academicClasses.id,academicClasses.yearId,academicClasses.unitId]})]);

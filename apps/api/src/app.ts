@@ -35,7 +35,7 @@ export async function buildApp(env: Environment, checkDatabase: () => Promise<vo
       root: fileURLToPath(new URL('../../web/dist/', import.meta.url)),
       wildcard: false,
     });
-    for (const path of ['/login', '/units', '/dashboard', '/profile', '/settings', '/accounts', '/audit', '/academic/years','/academic/semesters','/academic/classes','/academic/students','/academic/teachers','/academic/subjects','/academic/assignments','/academic/placements','/academic/import','/question-banks','/question-banks/:unitId/:bankId']) app.get(path, (_request, reply) => reply.sendFile('index.html'));
+    for (const path of ['/login', '/units', '/dashboard', '/profile', '/settings', '/accounts', '/audit', '/academic/years','/academic/semesters','/academic/classes','/academic/students','/academic/teachers','/academic/subjects','/academic/assignments','/academic/placements','/academic/import','/question-banks','/question-banks/:unitId/:bankId','/exams','/exams/:unitId/:id']) app.get(path, (_request, reply) => reply.sendFile('index.html'));
   }
   return app;
 }

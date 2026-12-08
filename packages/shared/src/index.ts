@@ -21,3 +21,4 @@ export type ApiError = z.infer<typeof apiErrorSchema>;
 
 export * from "./academic.js";
 export * from './questions.js';
+export * from './exams.js';

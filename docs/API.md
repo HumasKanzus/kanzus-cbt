@@ -107,3 +107,33 @@ Payload soal: `type, prompt, direction (auto/ltr/rtl), options:[{id:UUID,text}],
 Kewenangan diperiksa backend untuk setiap resource dan diulang di dalam transaksi saat mutasi. Guru harus pemilik serta mempunyai assignment aktif dengan konteks tepat; metadata akademik dan membership juga aktif. Admin tetap dapat mengelola histori di unit berwenang tanpa membutuhkan assignment guru. ARCHIVED hanya dapat dibaca, diduplikasi atau diubah status; pulihkan ke DRAFT untuk edit/hapus. Tidak ada endpoint delivery ujian atau export soal umum pada fase ini.
 
 Gambar tidak menerima filename/path dari client. API mendekode JPEG/PNG/WebP satu frame (maks. 16 MP dan 2 MiB input), membuang metadata melalui re-encode WebP dan membatasi hasil 2 MiB. Request JSON gambar dibatasi 2.9 MB agar base64 tidak terkena batas default API. MIME hasil `image/webp` dengan nosniff; UUID server diganti saat replace. Seluruh image data termasuk backup database.
+
+## FASE 4 — Exam Management
+
+Management base `E=/api/exams/:unitId`, session/Origin/CSRF/JSON dan no-store existing. STUDENT ditolak semua endpoint di bawah E. SUPER_ADMIN seluruh unit aktif, ADMIN_UNIT unit kewenangannya, TEACHER hanya pemilik + assignment eksplisit aktif untuk seluruh kelas/konteks. Tidak ada endpoint DELETE ujian.
+
+| Method | Path setelah E | Fungsi |
+| --- | --- | --- |
+| GET / POST | kosong | Daftar / buat DRAFT |
+| GET / PUT | /:id | Detail berwenang / simpan metadata, kelas, peserta DRAFT |
+| GET | /:id/roster | Kandidat eligible/ineligible dan alasan, dari kelas/tahun tersimpan |
+| GET | /:id/banks | Bank READY dalam konteks, termasuk allowed_class_ids |
+| POST | /:id/bank-scope | `{bank_id}`; izin reuse bank untuk seluruh kelas target, perlu izin bank + assignment target |
+| POST | /:id/questions | `{question_ids:[UUID]}` urutan unik, replace/sinkronkan pilihan DRAFT secara eksplisit |
+| GET | /:id/review | `{valid,errors:string[]}` validasi publish |
+| POST | /:id/token | `{}`; `{token,message}` sekali, hash tersimpan; maksimal 10/actor/ujian/15 menit |
+| POST | /:id/publish | `{}`; transaksi snapshot atomik, idempotent bila sudah PUBLISHED |
+| POST | /:id/cancel | `{}`; PUBLISHED → CANCELLED, snapshot dipertahankan |
+| POST | /:id/archive | `{}`; simpan histori, hide dari jadwal siswa |
+| POST | /:id/duplicate | `{}`; `{id,skipped_sources,message}`, DRAFT baru, tanpa token |
+| GET | /:id/images/:snapshotId | Binary snapshot privat untuk operator berwenang, no-store |
+
+Kontrak bersama: `packages/shared/src/exams.ts`. Metadata/input strict: `year_id,semester_id,subject_id,title,description,instructions,class_ids,participant_ids,starts_at,ends_at,duration_minutes,config`. Timestamp input wajib ISO dengan offset; response dinormalkan UTC ISO. Draft boleh jadwal null dan roster/soal kosong untuk dilanjutkan. Simpan draft menolak jadwal/durasi yang bertentangan bila keduanya diisi; publish juga menolak jadwal berakhir berdasarkan clock PostgreSQL.
+
+Config: `shuffleQuestions,shuffleOptions,tokenRequired,scoreVisibility,violationPolicy,violationLimit`, default sesuai SRS. Token tidak diterima sebagai metadata input, tidak dikembalikan oleh detail/list/review. Token regenerate hanya DRAFT/PUBLISHED sebelum starts_at dan tidak mengubah core config. Helper compare hash timing-safe tersedia internal untuk FASE 5, belum ada endpoint percobaan token siswa.
+
+Detail manajemen mengembalikan `{exam,classes,participants,questions,warnings}`. DRAFT menampilkan sumber live berwenang dan peringatan bila isi/image/konteks sumber berbeda dari versi pilihan. Publish menolak perubahan tersebut sampai POST questions eksplisit. Published detail memakai snapshot rahasia operator, bukan sumber; jangan memakai respons ini untuk delivery peserta. Bank reuse scope tambahan tidak mengubah izin baca bank/ownership; guru tetap perlu ownership dan assignment bank asli serta seluruh kelas ujian.
+
+GET `/api/my-exams/:unitId` khusus STUDENT aktif dengan membership/unit aktif. Response `{items:[{id,title,subject_name,class_name,starts_at,ends_at,duration_minutes,question_count,instructions,schedule_status,server_now}]}` diproyeksikan eksplisit dari published participant snapshot. Tidak ada content soal/image/kunci/token/answers/rubric/explanation/roster. Placement baru tidak mengubah daftar peserta published, tetapi status akun/role/membership diperiksa pada akses baru. CANCELLED/ARCHIVED/DRAFT tidak ditampilkan. Tidak ada tombol/endpoint mulai ujian pada FASE 4.
+
+Snapshot question ID dan source UUID terpisah; source_id hanya traceability tanpa FK. Gambar snapshot disalin bytea/MIME ke tabel sendiri. Atomic publication mengunci perubahan auth/akademik/Question Bank menggunakan advisory transaction lock existing, memvalidasi konflik overlap peserta lalu menyalin soal/gambar, memperbarui identitas peserta/konteks, dan terakhir status/timestamp. Trigger failure dalam fixture membuktikan rollback setelah INSERT awal; unique constraint dan serialisasi mencegah snapshot ganda.
